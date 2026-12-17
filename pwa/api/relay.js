@@ -4,7 +4,8 @@
  */
 const ALLOWED_METHODS=new Set(['apiAction','familyTasksAction','uploadFamilyPhoto']);
 const TASK_ACTIONS=new Set(['tasks_snapshot','tasks_set','tasks_done','tasks_undo','tasks_decide','rewards_set','rewards_claim','rewards_decide','points_adjust']);
-const API_ACTIONS=new Set(['sync','photo_list','photo_get','postit_get','postit_set','postit_remove']);
+const PHOTO_EDITS=new Set(['photo_source','photo_edit','photo_restore','photo_trash']);
+const API_ACTIONS=new Set(['sync','photo_list','photo_get',...PHOTO_EDITS,'postit_get','postit_set','postit_remove']);
 const MAX_BODY=1_530_000;
 const scriptUrl=process.env.MARC_APPS_SCRIPT_URL;
 
@@ -46,6 +47,15 @@ export default async function handler(req,res){
   let request;
   if(method==='apiAction'){
     if(!API_ACTIONS.has(action))return reply(res,400,{ok:false,error:'Acció de dades no permesa'});
+    if(PHOTO_EDITS.has(action)){
+      if(!payload||typeof payload.id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(payload.id)||
+          typeof payload.revision!=='string'||!payload.revision||payload.revision.length>80)
+        return reply(res,400,{ok:false,error:'Falta la revisió de la foto'});
+      if(action==='photo_trash'&&payload.confirmTrash!==true)
+        return reply(res,400,{ok:false,error:'Cal confirmar la paperera'});
+      if(action==='photo_edit'&&(!payload.edit||typeof payload.base64!=='string'||payload.base64.length>1400000))
+        return reply(res,400,{ok:false,error:'No es pot desar aquesta edició'});
+    }
     request={key,action,payload:payload&&typeof payload==='object'?payload:{}};
   }else if(method==='familyTasksAction'){
     if(!TASK_ACTIONS.has(action))return reply(res,400,{ok:false,error:'Acció de tasques no permesa'});

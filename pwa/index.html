@@ -48,7 +48,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #7c9ef1}
 .photo-card{border:1px solid #f1ede7;border-radius:12px;padding:12px;margin:8px 0}
 .photo-card img{display:block;max-width:100%;max-height:340px;margin:10px auto;border-radius:10px;object-fit:contain}
 .photo-meta{flex:1;min-width:0;overflow-wrap:anywhere}
-#photoNotice{font-size:14px;min-height:20px}
+#photoNotice{font-size:14px;min-height:20px}#photoNotice:empty{display:none}#photoItems{margin-top:16px}
 #photoNotice.error{color:#ac3434}
 #photoNotice.good{color:#298252}
 .app-nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fffefaf2;backdrop-filter:blur(18px);padding:10px 8px max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;border-top:1px solid #eadfce}
@@ -221,6 +221,23 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .photo-card{padding:8px 0;margin:0;border-bottom:1px solid #eee8df}
 .photo-card .row{justify-content:space-between;gap:10px}
 .photo-meta{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;overflow-wrap:normal}
+#photoItems .photo-card{padding:10px 12px;margin:8px 0;border-radius:14px}
+#photoItems .row{flex-wrap:nowrap;gap:6px}
+#photoItems .photo-meta{font-size:14px}
+#photoItems button{min-height:40px;padding:8px 10px;font-size:13px}
+.photo-tools .trash,#trashAccept{background:#ffebe7;color:#9e2924}
+.gallery-extra{padding-top:8px}
+.gallery-info{font-size:13px;margin:6px 0;color:var(--green)}
+.gallery-info:empty{display:none}
+.gallery-info.error,#frameError{color:#982e29}
+.gallery-edited{display:block;color:var(--green2);font-size:12px;font-weight:650}
+#photoTrash{width:min(92vw,400px);color:var(--ink);border:0;border-radius:19px;padding:20px;overflow-wrap:anywhere}
+#photoTrash::backdrop{background:#091612d9}
+#photoTrash img{width:100%;height:28vh;object-fit:contain;background:#11201c;border-radius:12px}
+#photoTrash h3{margin:0 0 12px}
+#frameError,#frameQuality{font-size:14px;margin:6px 0}
+#frameError:empty,#frameQuality:empty{display:none}
+#frameQuality{color:#885000}
 @media(max-width:480px){.rai-section{padding:12px}.rai-section .item{flex-wrap:wrap}.rai-section .item button{min-height:44px}}
 .ui-icon{display:inline-block;vertical-align:-.2em;flex-shrink:0}
 .brand-mark .ui-icon{width:26px;height:26px}
@@ -595,6 +612,8 @@ summary .ui-icon{width:18px;height:18px;vertical-align:-.2em}
           <button type="button" id="frameBlur">Fons desenfocat</button>
         </div>
         <p id="frameHint" role="status"></p>
+        <p id="frameQuality"></p>
+        <p id="frameError" role="alert"></p>
         <label id="frameZoomRow" hidden>Zoom
           <input type="range" id="frameZoom" min="1" max="4" step="0.01" value="1">
           <output id="frameZoomValue" for="frameZoom">100%</output>
@@ -609,6 +628,16 @@ summary .ui-icon{width:18px;height:18px;vertical-align:-.2em}
         </div>
       </dialog>
       <p id="photoNotice" role="status" aria-live="polite"></p>
+      <dialog id="photoTrash" aria-labelledby="trashHeading">
+        <h3 id="trashHeading">Moure la foto a la paperera?</h3>
+        <img id="trashPreview" alt="Foto que es traurà del marc">
+        <p id="trashName"></p>
+        <p>La foto desapareixerà del marc quan se sincronitzi. L’original anirà a la paperera de Google Drive.</p>
+        <div class="frame-actions">
+          <button id="trashCancel" type="button" autofocus>Cancel·la</button>
+          <button id="trashAccept" type="button">Mou a la paperera</button>
+        </div>
+      </dialog>
       <div id="photoItems"></div>
     </section>
     <nav class="app-nav" aria-label="Seccions de Calendari Familiar">
@@ -801,6 +830,7 @@ function call(ops=[], onDone, minAgeMinutes=0) {
   return dataFlight;
 }
 function showLogin(){
+  closeTrash();
   clearPhotoSelection();
   resetCalendarForm();$('calendarItems').replaceChildren();
   photos=[];renderPhotos();raiSnapshot=null;
@@ -1614,6 +1644,101 @@ function photoStatus(text,error){
   $('photoNotice').textContent=text||'';
   $('photoNotice').className=error?'error':'good';
 }
+let galleryBusy=false,trashTarget=null;
+const photoTrash=$('photoTrash');
+function closeTrash(){
+  trashTarget=null;
+  $('trashPreview').removeAttribute('src');
+  if(photoTrash.open)photoTrash.close();
+}
+photoTrash.addEventListener('close',()=>{if(!photoTrash.open)closeTrash();});
+$('trashCancel').onclick=closeTrash;
+$('trashAccept').onclick=()=>{
+  const target=trashTarget;
+  closeTrash();
+  if(target)writeSharedPhoto(target,'photo_trash');
+};
+function galleryMessage(photo,text,error=false){
+  const node=document.getElementById('photoMsg-'+photo.id);
+  if(!node){photoStatus(text,error);return;}
+  node.className='gallery-info'+(error?' error':'');
+  node.textContent=text;
+}
+function setGalleryBusy(value){
+  galleryBusy=value;
+  $('photoUploadButton').disabled=photoBusy||value;
+  document.querySelectorAll('#photoItems button').forEach(button=>button.disabled=value);
+}
+async function openSharedPhoto(photo){
+  if(galleryBusy||photoBusy||frameSession)return;
+  const sessionKey=key;
+  setGalleryBusy(true);
+  galleryMessage(photo,'Carregant l’original…');
+  try{
+    const response=await photoCall('photo_source',{id:photo.id,revision:photo.revision});
+    if(key!==sessionKey)return;
+    const source=response.photo;
+    const bytes=Uint8Array.from(atob(source.base64),c=>c.charCodeAt(0));
+    const file=new File([bytes],photo.name,{type:source.mimeType});
+    galleryMessage(photo,'');
+    await editPhoto({file,shared:photo,reduced:source.reduced,edit:response.edit||originalFrame()});
+  }catch(err){
+    if(key===sessionKey)galleryMessage(photo,err.message,true);
+  }finally{setGalleryBusy(false);}
+}
+function lockSharedEditor(saving){
+  frameDialog.querySelectorAll('button,input').forEach(el=>el.disabled=saving);
+  if(saving){
+    frameTouches.clear();
+    $('frameApply').textContent='Desant…';
+    $('frameError').textContent='';
+    frameCanvas.dataset.crop='false';
+  }else{
+    $('frameApply').textContent='Desa al marc';
+    syncFrameControls();
+  }
+}
+async function writeSharedPhoto(photo,action,session=null){
+  if(galleryBusy||photoBusy||!key)return;
+  const sessionKey=key;
+  setGalleryBusy(true);
+  if(session)lockSharedEditor(true);
+  galleryMessage(photo,action==='photo_trash'?'Movent a la paperera…':'Desant…');
+  try{
+    if(photoFlight)await photoFlight;
+    const payload={id:photo.id,revision:photo.revision};
+    if(action==='photo_edit'){
+      payload.edit={...session.edit};
+      payload.base64=await compressedPhotoForPwa(session.item.file,payload.edit);
+    }else if(action==='photo_trash'){
+      payload.confirmTrash=true;
+    }
+    if(key!==sessionKey||(session&&session!==frameSession))return;
+    const result=await photoCall(action,payload);
+    if(key!==sessionKey)return;
+    if(action==='photo_trash'){
+      if(result.removed!==photo.id)throw new Error('No s’ha confirmat el canvi. Actualitza la galeria.');
+      photos=photos.filter(p=>p.id!==photo.id);
+    }else{
+      if(result.entry?.id!==photo.id)throw new Error('No s’ha confirmat l’edició. Actualitza la galeria.');
+      photos=photos.map(p=>p.id===photo.id?result.entry:p);
+    }
+    if(session)closeFrameEditor();
+    saveSessionSnapshot();
+    renderPhotos();
+    renderOverview();
+    const message={photo_trash:'Foto enviada a la paperera de Drive.',photo_edit:'Edició desada. El marc la rebrà quan se sincronitzi.',photo_restore:'Original restaurat.'}[action];
+    if(action==='photo_trash')photoStatus(message,false);
+    else galleryMessage(photo,message);
+  }catch(err){
+    if(key!==sessionKey)return;
+    galleryMessage(photo,err.message,true);
+    if(session&&session===frameSession){
+      lockSharedEditor(false);
+      $('frameError').textContent=err.message;
+    }
+  }finally{setGalleryBusy(false);}
+}
 function renderPhotos(){
   $('photoCount').textContent=photos.length+(photos.length===1?' foto':' fotos');
   const area=$('photoItems');area.replaceChildren();
@@ -1621,36 +1746,77 @@ function renderPhotos(){
   photos.forEach(photo=>{
     const outer=makeText('div','','photo-card');
     const line=makeText('div','','row');
-    const meta=makeText('div',photo.name||'Fotografia','photo-meta');
-    meta.title=photo.name||'Fotografia';
-    line.appendChild(meta);
+    const name=photo.name||'Fotografia';
+    const meta=makeText('div',name.replace(/^marc_[0-9a-f-]{36}_/i,''),'photo-meta');
+    meta.title=name;
+    if(photo.edited)meta.prepend(makeText('span','Editada','gallery-edited'));
+    const msg=makeText('div','','gallery-info');
+    msg.id='photoMsg-'+photo.id;
+    msg.setAttribute('role','status');
     const view=makeText('button','Veure','small');
     view.type='button';
-    view.addEventListener('click',async ()=>{
-      const current=outer.querySelector('img');
-      if(current){current.remove();view.textContent='Veure';return;}
+    const extra=makeText('div','','gallery-extra');
+    extra.hidden=true;
+    view.onclick=async()=>{
+      if(!extra.hidden){extra.hidden=true;extra.replaceChildren();view.textContent='Veure';return;}
       view.disabled=true;
+      const sessionKey=key;
+      galleryMessage(photo,'Carregant…');
       try{
         const response=await photoCall('photo_get',{id:photo.id});
+        if(key!==sessionKey||!outer.isConnected)return;
         const img=document.createElement('img');
-        img.alt=photo.name||'Fotografia familiar';
-        img.src='data:'+(response.photo.mimeType||'image/jpeg')+';base64,'+response.photo.base64;
-        outer.appendChild(img);view.textContent='Amagar';
-      }catch(err){photoStatus(err.message,true);}
-      finally{view.disabled=false;}
-    });
-    // El Mobile.html original només podia pujar fotografies.
-    // La galeria nova les pot visualitzar, però no esborra fitxers antics de Drive.
-    line.append(view);outer.appendChild(line);area.appendChild(outer);
+        img.alt=name;
+        img.src='data:'+response.photo.mimeType+';base64,'+response.photo.base64;
+        await img.decode();
+        if(key!==sessionKey||!outer.isConnected)return;
+        extra.appendChild(img);
+        if(photo.editable){
+          const actions=makeText('div','','photo-tools');
+          if(photo.edited){
+            const restore=makeText('button','Restaura l’original','small');
+            restore.type='button';
+            restore.onclick=()=>writeSharedPhoto(photo,'photo_restore');
+            actions.append(restore);
+          }
+          const trash=makeText('button','Paperera','trash');
+          trash.type='button';
+          trash.onclick=()=>{
+            if(photoBusy||galleryBusy)return;
+            trashTarget=photo;
+            $('trashName').textContent=name;
+            $('trashPreview').src=img.src;
+            photoTrash.showModal();
+          };
+          actions.append(trash);
+          extra.append(actions);
+        }
+        galleryMessage(photo,'');
+        extra.hidden=false;
+        view.textContent='Amaga';
+      }catch(err){if(key===sessionKey)galleryMessage(photo,err.message,true);}
+      finally{view.disabled=galleryBusy||photoBusy;}
+    };
+    line.append(meta,view);
+    if(photo.editable){
+      const edit=makeText('button','Editar','small');
+      edit.type='button';
+      edit.onclick=()=>openSharedPhoto(photo);
+      line.append(edit);
+    }
+    outer.append(line,msg,extra);
+    area.appendChild(outer);
   });
 }
 function refreshPhotos(minAgeMinutes=0){
-  if(!key||photoBusy)return Promise.resolve();
+  if(!key||photoBusy||galleryBusy||trashTarget||frameSession?.item.shared)return Promise.resolve();
   if(photoFlight)return photoFlight;
   if(minAgeMinutes&&!stale(lastPhotosAt,minAgeMinutes))return Promise.resolve();
+  const sessionKey=key;
   photoFlight=(async()=>{
     try{
       const response=await photoCall('photo_list',{});
+      if(sessionKey!==key)return;
       photos=response.photos||[];lastPhotosAt=Date.now();saveSessionSnapshot();renderPhotos();renderOverview();
     }catch(err){photoStatus(err.message,true);}
     finally{photoFlight=null;}
@@ -1759,6 +1925,7 @@ function closeFrameEditor(){
   if(frameDialog.open)frameDialog.close();
   frameCanvas.getContext('2d').clearRect(0,0,frameCanvas.width,frameCanvas.height);
 }
+frameDialog.addEventListener('cancel',e=>{if(galleryBusy)e.preventDefault();});
 frameDialog.addEventListener('close',()=>{if(!frameDialog.open&&frameSession)closeFrameEditor();});
 $('frameCancel').onclick=closeFrameEditor;
 function paintFrame(){
@@ -1788,10 +1955,14 @@ function syncFrameControls(){
   paintFrame();
 }
 async function editPhoto(item){
-  if(photoBusy||item.state==='sent'||!photoBatch.includes(item))return;
+  if(photoBusy||(galleryBusy&&!item.shared)||item.state==='sent'||(!item.shared&&!photoBatch.includes(item)))return;
+  frameDialog.querySelectorAll('button,input').forEach(el=>el.disabled=false);
+  $('frameError').textContent='';
+  $('frameQuality').textContent=item.reduced?'Drive només ha retornat una vista prèvia. Si l’amplies, pot perdre nitidesa.':'';
+  $('frameApply').textContent=item.shared?'Desa al marc':'Aplica';
   const session={item,edit:{...item.edit},image:null};
   frameSession=session;
-  $('frameTitle').textContent='Foto '+(photoBatch.indexOf(item)+1)+' de '+photoBatch.length;
+  $('frameTitle').textContent=item.shared?'Foto compartida':'Foto '+(photoBatch.indexOf(item)+1)+' de '+photoBatch.length;
   syncFrameControls();
   frameDialog.showModal();
   try{
@@ -1828,6 +1999,10 @@ $('frameApply').onclick=()=>{
   if(!frameSession?.image||photoBusy)return;
   const {item,edit}=frameSession;
   const adjusted=edit.mode!=='original'||edit.turns!==0;
+  if(item.shared){
+    if(!adjusted&&!item.shared.edited){closeFrameEditor();return;}
+    return writeSharedPhoto(item.shared,adjusted?'photo_edit':'photo_restore',frameSession);
+  }
   item.edit=edit.mode==='crop'?{...edit}:{...originalFrame(),mode:edit.mode,turns:edit.turns};
   item.preview=adjusted?frameCanvas.toDataURL('image/jpeg',.9):'';
   item.tile.dataset.edited=String(adjusted);
@@ -1837,7 +2012,7 @@ $('frameApply').onclick=()=>{
   closeFrameEditor();
 };
 function moveFrame(zoom,fromX=0,fromY=0,toX=0,toY=0){
-  if(!frameSession?.image||frameSession.edit.mode!=='crop')return;
+  if(galleryBusy||!frameSession?.image||frameSession.edit.mode!=='crop')return;
   const edit=frameSession.edit;
   const next=Math.max(1,Math.min(4,zoom)),ratio=next/edit.zoom;
   edit.x=toX+(edit.x-fromX)*ratio;
@@ -1847,7 +2022,7 @@ function moveFrame(zoom,fromX=0,fromY=0,toX=0,toY=0){
 }
 $('frameZoom').oninput=e=>moveFrame(Number(e.target.value));
 frameCanvas.addEventListener('keydown',e=>{
-  if(!frameSession?.image||frameSession.edit.mode!=='crop')return;
+  if(galleryBusy||!frameSession?.image||frameSession.edit.mode!=='crop')return;
   const step={ArrowLeft:[-.04,0],ArrowRight:[.04,0],ArrowUp:[0,-.04],ArrowDown:[0,.04]}[e.key];
   if(step){e.preventDefault();moveFrame(frameSession.edit.zoom,0,0,...step);}
 });
@@ -1858,7 +2033,7 @@ function frameGesture(){
     y:((a.y+b.y)/2-rect.top)/rect.height-.5,span:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
 }
 frameCanvas.addEventListener('pointerdown',e=>{
-  if(!frameSession?.image||frameSession.edit.mode!=='crop'||frameTouches.size>=2||e.button!==0)return;
+  if(galleryBusy||!frameSession?.image||frameSession.edit.mode!=='crop'||frameTouches.size>=2||e.button!==0)return;
   frameCanvas.setPointerCapture(e.pointerId);
   frameTouches.set(e.pointerId,{x:e.clientX,y:e.clientY});
 });
@@ -1968,7 +2143,7 @@ function updatePhotoSelection(){
   $('photoDone').hidden=photoBusy||!total||!!pending.length;
   const submit=$('photoUploadButton');
   submit.hidden=!photoBusy&&!pending.length;
-  submit.disabled=photoBusy;
+  submit.disabled=photoBusy||galleryBusy;
   submit.textContent=photoBusy?'Enviant…':(retry?'Reintentar ':'Enviar ')+pending.length+(pending.length===1?' foto':' fotos');
   for(const item of photoBatch){
     item.tile.dataset.state=item.state;
@@ -2041,11 +2216,12 @@ function uploadOriginal(file,base64,id){
 }
 $('uploadPhotos').addEventListener('submit',async e=>{
   e.preventDefault();
-  if(photoBusy||!key||frameSession)return;
+  if(galleryBusy||photoBusy||!key||frameSession)return;
   const batch=photoBatch;
   const items=batch.filter(item=>item.state!=='sent');
   if(!items.length||items.length>20)return;
   photoBusy=true;
+  document.querySelectorAll('#photoItems button').forEach(button=>button.disabled=true);
   const types=['image/jpeg','image/png','image/webp'];
   let uploaded=0,firstError='';
   try{
@@ -2076,6 +2252,7 @@ $('uploadPhotos').addEventListener('submit',async e=>{
     }
   }finally{
     photoBusy=false;
+    document.querySelectorAll('#photoItems button').forEach(button=>button.disabled=false);
     updatePhotoSelection();
     if(uploaded&&batch===photoBatch){if(photoFlight)await photoFlight;await refreshPhotos();}
   }
