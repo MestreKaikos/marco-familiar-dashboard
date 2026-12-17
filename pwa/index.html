@@ -51,14 +51,11 @@ button:focus-visible,input:focus-visible{outline:3px solid #7c9ef1}
 #photoNotice{font-size:14px;min-height:20px}
 #photoNotice.error{color:#ac3434}
 #photoNotice.good{color:#298252}
-#photoInput{border:0;background:transparent;padding-left:0}
-#photoInput::file-selector-button{border:0;background:#e9dccb;border-radius:9px;padding:10px;cursor:pointer}
 .app-nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fffefaf2;backdrop-filter:blur(18px);padding:10px 8px max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;border-top:1px solid #eadfce}
 .app-nav button{display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;background:transparent;border-radius:14px;font-size:12px;padding:10px 2px;color:#776e62}
 .app-nav button span{font-size:21px}.app-nav button.active{color:#1f2c25;background:#e1eadf}
 #application{padding-bottom:96px}#application>.panel[data-tab]{display:none}#application>.panel[data-tab].active{display:block}
 select{font:inherit;background:#fffcf9;border:1px solid #e4d6c2;color:#26231e}
-#photoPreview{display:none;width:100%;max-height:270px;object-fit:contain;border-radius:12px;margin:12px 0}
 @media(max-width:430px){.row{flex-wrap:wrap}.row input{min-width:160px}.panel{padding:16px}main{padding-top:10px}}
 
 /* Marc Familiar 2.0 · llenguatge visual càlid, accessible i mòbil primer */
@@ -139,7 +136,28 @@ button.small{padding:9px 13px;font-size:12px}
 #application>.row:last-child{padding:18px 4px;gap:12px}
 #application>.row:last-child button{white-space:nowrap}
 #raiAddTask,#raiAddReward{border-top:1px solid #e7eee5;padding-top:16px}
-#photoInput::file-selector-button{background:#e4efe5;color:var(--green);font-weight:750}
+#uploadPhotos{display:grid;gap:12px}
+.photo-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#photoSelection{font-size:14px;color:var(--green);font-weight:650}
+#photoReview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.photo-tile{position:relative;min-width:0}
+.photo-open{display:block;width:100%;aspect-ratio:1;contain:size;padding:0;overflow:hidden;background:#e9f0e8;font-size:12px;overflow-wrap:anywhere}
+.photo-open img{display:block;width:100%;height:100%;object-fit:cover}
+.photo-remove{position:absolute;top:0;right:0;width:42px;height:42px;background:transparent;padding:0;display:grid;place-items:center}
+.photo-remove::before{content:"×";color:white;background:#14241fed;border:1px solid #ffffff94;border-radius:50%;width:28px;height:28px;font-size:22px;line-height:25px}
+.photo-badge{position:absolute;bottom:5px;left:5px;max-width:calc(100% - 10px);padding:4px 7px;border-radius:9px;background:#193c32eb;color:white;font-size:12px;font-weight:650;pointer-events:none}
+.photo-badge:empty{display:none}
+.photo-tile[data-state=sent] .photo-badge{background:#147442;font-size:16px;line-height:18px;border:2px solid white;border-radius:50%}
+.photo-tile[data-state=failed] .photo-badge{background:#a22d2d}
+.photo-tile[data-state=sending] .photo-open{outline:3px solid #40946b;outline-offset:-3px}
+#photoViewer{border:0;border-radius:19px;width:min(94vw,740px);max-width:96vw;padding:12px;color:var(--ink);background:white;overscroll-behavior:contain}
+#photoViewer::backdrop{background:#091612d9}
+#photoViewer img{display:block;width:100%;height:60vh;height:60dvh;object-fit:contain;background:#11201c;border-radius:12px;margin:10px 0}
+#photoViewer button{min-height:44px}
+#photoViewerName{overflow-wrap:anywhere;font-size:13px;margin:0 0 10px}
+#photoViewerRemove{color:#932f2f;background:#fff0eb;font-size:14px}
+#photoPrev,#photoNext{font-size:24px;padding:4px;width:46px}
+body:has(#photoViewer[open]){overflow:hidden}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #4da975;outline-offset:2px}
 @media(min-width:720px){.summary-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.summary-card{min-height:170px}.summary-card strong{font-size:42px}.app-header{padding-top:18px}.welcome-hero{padding:36px;min-height:220px}}
 @media(max-width:480px){main{padding:12px 14px 100px}.app-header{padding:8px 2px 20px}.brand-mark{width:43px;height:43px;font-size:34px}.brand h1{font-size:22px}.panel{padding:17px;border-radius:22px}#application>.panel[data-tab="recordatoris"],#application>.panel[data-tab="rai"],#application>.panel[data-tab="fotos"]{padding:17px}.welcome-hero{padding:26px 23px;min-height:180px}.welcome-hero h2{font-size:34px}.summary-card{min-height:142px;padding:17px}.summary-card strong{font-size:34px}.section-divider{margin:20px 0}.subpanel{padding:16px}.app-nav{bottom:8px}.app-nav button{min-height:57px}.item button.small{padding:8px 11px}.row input{min-width:0}#addProduct input{min-width:120px!important}#addReminder input{width:100%}#auth{margin:6vh auto;padding:22px}#auth .row{flex-wrap:wrap}#auth .row>*{width:100%;min-width:0}}
@@ -517,12 +535,30 @@ summary .ui-icon{width:18px;height:18px;vertical-align:-.2em}
       <div class="row" style="justify-content:space-between;margin-bottom:12px">
         <h2 style="margin:0"><svg class="ui-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg> Fotografies familiars</h2><span class="pill" id="photoCount">0 fotos</span>
       </div>
-      <p>Selecciona fins a 20 fotos JPG, PNG o WebP. Les imatges grans es redueixen automàticament abans de pujar-les.</p>
+      <p>Tria fins a 20 fotos JPG, PNG o WebP. Toca una foto per ampliar-la o la × per treure-la de la selecció.</p>
       <form id="uploadPhotos">
-        <input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" multiple required aria-label="Fotografies">
-        <img id="photoPreview" alt="Vista prèvia de la fotografia">
-        <button id="photoUploadButton" class="primary" type="submit">Enviar fotografies</button>
+        <input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden aria-label="Fotografies">
+        <div class="photo-tools">
+          <button type="button" id="photoPick" class="ghost">+ Tria fotos</button>
+          <span id="photoSelection" role="status"></span>
+        </div>
+        <div id="photoReview" hidden></div>
+        <button id="photoUploadButton" class="primary" type="submit" hidden>Enviar fotografies</button>
+        <button type="button" id="photoDone" hidden>Fet</button>
       </form>
+      <dialog id="photoViewer" aria-labelledby="photoViewerTitle">
+        <div class="photo-tools">
+          <strong id="photoViewerTitle"></strong>
+          <button type="button" id="photoClose" autofocus>Tancar</button>
+        </div>
+        <img id="photoLarge" alt="">
+        <p id="photoViewerName"></p>
+        <div class="photo-tools">
+          <button type="button" id="photoPrev" aria-label="Foto anterior">‹</button>
+          <button type="button" id="photoViewerRemove">Treure de la tria</button>
+          <button type="button" id="photoNext" aria-label="Foto següent">›</button>
+        </div>
+      </dialog>
       <p id="photoNotice" role="status" aria-live="polite"></p>
       <div id="photoItems"></div>
     </section>
@@ -716,6 +752,7 @@ function call(ops=[], onDone, minAgeMinutes=0) {
   return dataFlight;
 }
 function showLogin(){
+  clearPhotoSelection();
   resetCalendarForm();$('calendarItems').replaceChildren();
   photos=[];renderPhotos();raiSnapshot=null;
   $('raiPendingTasks').replaceChildren();
@@ -1571,27 +1608,128 @@ function refreshPhotos(minAgeMinutes=0){
   })();
   return photoFlight;
 }
-// Manté el comportament de producció: pujada d'originals JPG/PNG/WebP de fins a 5 MB.
-// Utilitza la funció uploadFamilyPhoto() de Fotos.gs, que ja valida la signatura del fitxer.
-let previewUrl='';
-let pendingPhotoItems=[]; // Fitxer i identificador estable: reintents sense duplicar pujades.
-$('photoInput').addEventListener('change',()=>{
-  if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl='';}
-  const files=Array.from($('photoInput').files||[]);
-  pendingPhotoItems=files.map(file=>({file,id:newId()}));
-  $('photoUploadButton').textContent='Enviar fotografies';
-  const preview=$('photoPreview');preview.style.display=files.length?'block':'none';
-  if(files.length){previewUrl=URL.createObjectURL(files[0]);preview.src=previewUrl;}
-  photoStatus(files.length?files.length+' fotografies seleccionades':'',false);
-});
-function readPhotoOriginal(file){
-  return new Promise((resolve,reject)=>{
-    const reader=new FileReader();
-    reader.onerror=()=>reject(new Error('No s’ha pogut llegir '+file.name));
-    reader.onload=()=>resolve(String(reader.result).split(',')[1]);
-    reader.readAsDataURL(file);
-  });
+// Cada fitxer conserva el mateix identificador en els reintents.
+let photoBatch=[];
+const photoViewer=$('photoViewer');
+let viewedPhoto=null;
+let thumbnailQueue=Promise.resolve();
+
+function closePhoto(){
+  if(photoViewer.open)photoViewer.close();
+  const img=$('photoLarge');
+  if(img.hasAttribute('src'))URL.revokeObjectURL(img.src);
+  img.removeAttribute('src');
+  viewedPhoto=null;
 }
+photoViewer.addEventListener('close',()=>{if(!photoViewer.open)closePhoto();});
+$('photoClose').onclick=closePhoto;
+function openPhoto(item){
+  const pos=photoBatch.indexOf(item);
+  if(pos<0)return;
+  viewedPhoto=item;
+  const img=$('photoLarge');
+  if(img.hasAttribute('src'))URL.revokeObjectURL(img.src);
+  img.alt=item.file.name;
+  img.src=URL.createObjectURL(item.file);
+  $('photoViewerTitle').textContent='Foto '+(pos+1)+' de '+photoBatch.length;
+  $('photoViewerName').textContent=item.file.name;
+  $('photoPrev').disabled=pos===0;
+  $('photoNext').disabled=pos===photoBatch.length-1;
+  $('photoViewerRemove').hidden=photoBusy||item.state==='sent';
+  if(!photoViewer.open)photoViewer.showModal();
+}
+$('photoPrev').onclick=()=>openPhoto(photoBatch[photoBatch.indexOf(viewedPhoto)-1]);
+$('photoNext').onclick=()=>openPhoto(photoBatch[photoBatch.indexOf(viewedPhoto)+1]);
+$('photoViewerRemove').onclick=()=>removePhoto(viewedPhoto);
+photoViewer.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft')$('photoPrev').click();
+  if(e.key==='ArrowRight')$('photoNext').click();
+});
+
+// Una sola descodificació alhora. La graella només conserva miniatures.
+async function makeThumbnail(item){
+  if(!photoBatch.includes(item))return;
+  const bitmap=await createImageBitmap(item.file);
+  try{
+    if(!photoBatch.includes(item))return;
+    const canvas=document.createElement('canvas');
+    const side=Math.min(bitmap.width,bitmap.height);
+    canvas.width=canvas.height=Math.min(360,side);
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#fff';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(bitmap,(bitmap.width-side)/2,(bitmap.height-side)/2,side,side,0,0,canvas.width,canvas.height);
+    const img=new Image();
+    img.alt='';
+    img.src=canvas.toDataURL('image/jpeg',0.84);
+    item.open.replaceChildren(img);
+  }finally{bitmap.close();}
+}
+function createPhotoItem(file){
+  const tile=makeText('div','','photo-tile');
+  const open=makeText('button','…','photo-open');
+  const remove=makeText('button','','photo-remove');
+  const badge=makeText('span','','photo-badge');
+  open.type=remove.type='button';
+  remove.setAttribute('aria-label','Treure '+file.name+' de la selecció');
+  const item={file,id:newId(),state:'ready',tile,open,remove,badge};
+  open.onclick=()=>openPhoto(item);
+  remove.onclick=()=>removePhoto(item);
+  tile.append(open,remove,badge);
+  thumbnailQueue=thumbnailQueue.then(()=>makeThumbnail(item)).catch(()=>{open.textContent=file.name;});
+  return item;
+}
+function updatePhotoSelection(){
+  const total=photoBatch.length;
+  const pending=photoBatch.filter(item=>item.state!=='sent');
+  const sent=total-pending.length;
+  const retry=pending.some(item=>item.state==='failed');
+  $('photoPick').disabled=photoBusy||pending.length===20;
+  $('photoPick').textContent=pending.length?'+ Afegeix fotos':'+ Tria fotos';
+  $('photoInput').disabled=photoBusy;
+  $('photoSelection').textContent=photoBusy||sent?sent+' de '+total+(total===1?' enviada':' enviades'):
+    total?total+(total===1?' foto seleccionada':' fotos seleccionades'):'';
+  $('photoReview').hidden=!total;
+  $('photoDone').hidden=photoBusy||!total||!!pending.length;
+  const submit=$('photoUploadButton');
+  submit.hidden=!photoBusy&&!pending.length;
+  submit.disabled=photoBusy;
+  submit.textContent=photoBusy?'Enviant…':(retry?'Reintentar ':'Enviar ')+pending.length+(pending.length===1?' foto':' fotos');
+  for(const item of photoBatch){
+    item.tile.dataset.state=item.state;
+    item.remove.hidden=photoBusy||item.state==='sent';
+    const label={ready:'',sending:'Enviant…',sent:'Enviada',failed:'Error'}[item.state];
+    item.badge.textContent=item.state==='sent'?'✓':label;
+    item.open.setAttribute('aria-label','Ampliar '+item.file.name+(label?', '+label:''));
+  }
+  if(viewedPhoto)$('photoViewerRemove').hidden=photoBusy||viewedPhoto.state==='sent';
+}
+function setPhotoBatch(items){
+  closePhoto();
+  photoBatch=items;
+  $('photoReview').replaceChildren(...items.map(item=>item.tile));
+  $('photoInput').value='';
+  photoStatus('',false);
+  updatePhotoSelection();
+}
+function clearPhotoSelection(){setPhotoBatch([]);}
+function removePhoto(item){
+  if(photoBusy||!item||item.state==='sent')return;
+  setPhotoBatch(photoBatch.filter(other=>other!==item));
+}
+$('photoDone').onclick=clearPhotoSelection;
+$('photoPick').onclick=()=>$('photoInput').click();
+$('photoInput').addEventListener('change',()=>{
+  const files=Array.from($('photoInput').files||[]);
+  $('photoInput').value='';
+  if(photoBusy||!files.length)return;
+  const pending=photoBatch.filter(item=>item.state!=='sent');
+  if(pending.length+files.length>20){
+    photoStatus('Tria un màxim de 20 fotos per tanda. No se n’ha afegit cap.',true);
+    return;
+  }
+  setPhotoBatch(pending.concat(files.map(createPhotoItem)));
+});
 async function compressedPhotoForPwa(file){
   const picture=await createImageBitmap(file);
   try{
@@ -1622,42 +1760,42 @@ function uploadOriginal(file,base64,id){
 $('uploadPhotos').addEventListener('submit',async e=>{
   e.preventDefault();
   if(photoBusy||!key)return;
-  const items=pendingPhotoItems;
-  if(!items.length){photoStatus('Selecciona almenys una fotografia.',true);return;}
-  if(items.length>20){photoStatus('Selecciona un màxim de 20 fotografies per tanda.',true);return;}
+  const batch=photoBatch;
+  const items=batch.filter(item=>item.state!=='sent');
+  if(!items.length||items.length>20)return;
+  photoBusy=true;
   const types=['image/jpeg','image/png','image/webp'];
-  photoBusy=true;$('photoUploadButton').disabled=true;
-  let uploaded=0;
-  const failed=[];
-  let firstError='';
+  let uploaded=0,firstError='';
   try{
     for(const [i,item] of items.entries()){
+      if(batch!==photoBatch)return;
       const {file,id}=item;
+      item.state='sending';
+      updatePhotoSelection();
       photoStatus('Enviant '+(i+1)+' de '+items.length+'…',false);
       try{
         if(!types.includes(file.type)||!file.size)throw new Error('Format no compatible: '+file.name);
-        await uploadOriginal(file,await compressedPhotoForPwa(file),id);
+        const encoded=await compressedPhotoForPwa(file);
+        if(batch!==photoBatch)return;
+        await uploadOriginal(file,encoded,id);
+        item.state='sent';
         uploaded++;
       }catch(err){
-        failed.push(item);
+        item.state='failed';
         if(!firstError)firstError=(err.message||'Error temporal').slice(0,120);
       }
     }
-    pendingPhotoItems=failed;
-    if(!failed.length){
-      $('photoInput').value='';$('photoPreview').style.display='none';
-      $('photoUploadButton').textContent='Enviar fotografies';
-      if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl='';}
-      photoStatus(uploaded+(uploaded===1?' fotografia enviada':' fotografies enviades')+' correctament.',false);
+    if(batch!==photoBatch)return;
+    const failed=items.length-uploaded;
+    if(failed){
+      photoStatus('No s’ha pogut completar l’enviament. '+firstError+'. Pots reintentar només les fotos amb error.',true);
     }else{
-      $('photoUploadButton').textContent='Reintentar '+failed.length+' pendents';
-      photoStatus(uploaded+' enviades, '+failed.length+' pendents. '+firstError+
-        '. Pots reintentar només les pendents sense tornar-les a triar.',true);
+      photoStatus(batch.length+(batch.length===1?' fotografia enviada':' fotografies enviades')+' correctament.',false);
     }
-    // La galeria es refresca després d'alliberar el bloqueig de la pujada.
   }finally{
-    photoBusy=false;$('photoUploadButton').disabled=false;
-    if(uploaded>0){if(photoFlight)await photoFlight;await refreshPhotos();}
+    photoBusy=false;
+    updatePhotoSelection();
+    if(uploaded&&batch===photoBatch){if(photoFlight)await photoFlight;await refreshPhotos();}
   }
 });
 $('login').addEventListener('submit',e=>{
