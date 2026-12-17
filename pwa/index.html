@@ -140,8 +140,14 @@ button.small{padding:9px 13px;font-size:12px}
 .photo-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 #photoSelection{font-size:14px;color:var(--green);font-weight:650}
 #photoReview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.photo-tile{position:relative;min-width:0}
-.photo-open{display:block;width:100%;aspect-ratio:1;contain:size;padding:0;overflow:hidden;background:#e9f0e8;font-size:12px;overflow-wrap:anywhere}
+.photo-tile{min-width:0}
+.photo-square{position:relative}
+.photo-square::before{content:"";display:block;padding-top:100%}
+.photo-edit{display:flex;gap:5px;align-items:center;justify-content:center;width:100%;margin-top:5px;padding:8px 0;min-height:40px;font-size:13px;color:var(--green)}
+.photo-edit svg{width:16px;height:16px;flex-shrink:0}
+.photo-tile[data-edited=true] .photo-edit{color:white;background:var(--green)}
+.photo-tile[data-edited=true] img{object-fit:contain;background:#11201c}
+.photo-open{position:absolute;top:0;left:0;width:100%;height:100%;padding:0;overflow:hidden;background:#e9f0e8;font-size:12px;overflow-wrap:anywhere}
 .photo-open img{display:block;width:100%;height:100%;object-fit:cover}
 .photo-remove{position:absolute;top:0;right:0;width:42px;height:42px;background:transparent;padding:0;display:grid;place-items:center}
 .photo-remove::before{content:"×";color:white;background:#14241fed;border:1px solid #ffffff94;border-radius:50%;width:28px;height:28px;font-size:22px;line-height:25px}
@@ -157,7 +163,25 @@ button.small{padding:9px 13px;font-size:12px}
 #photoViewerName{overflow-wrap:anywhere;font-size:13px;margin:0 0 10px}
 #photoViewerRemove{color:#932f2f;background:#fff0eb;font-size:14px}
 #photoPrev,#photoNext{font-size:24px;padding:4px;width:46px}
-body:has(#photoViewer[open]){overflow:hidden}
+body:has(#photoViewer[open],#photoEditor[open]){overflow:hidden}
+#photoEditor{padding:16px;border:0;border-radius:20px;background:#fff;color:var(--ink);width:min(96vw,680px);max-width:96vw;max-height:94vh;max-height:94dvh;overscroll-behavior:contain}
+#photoEditor::backdrop{background:#091612dc}
+#photoEditor h3{margin:0;font-size:19px}
+#photoEditor button{font-size:14px;min-height:44px;padding:8px 10px}
+#photoEditor .frame-preview{display:block;width:100%;height:auto;background:#111;border-radius:9px;margin:12px auto;user-select:none;-webkit-user-select:none}
+#photoEditor .frame-preview[data-crop=true]{touch-action:none;cursor:grab}
+#photoEditor .frame-preview[data-crop=true]:active{cursor:grabbing}
+.frame-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:#edf2ed;border-radius:15px}
+#photoEditor .frame-options button{background:transparent;color:var(--green);font-size:13px;padding:6px 3px;line-height:1.2}
+#photoEditor .frame-options button[aria-pressed=true]{color:white;background:var(--green)}
+#frameHint{margin:10px 0;color:#475e53;font-size:14px;line-height:1.35}
+#frameZoomRow{display:flex;align-items:center;gap:10px;color:var(--green);font-size:14px;font-weight:650}
+#frameZoom{width:100%;padding:0;accent-color:var(--green);background:transparent!important;border:0!important}
+#frameZoomValue{min-width:48px;text-align:right}
+.frame-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+#photoEditor .frame-footer{position:sticky;bottom:-16px;background:white;border-top:1px solid var(--border);padding:12px 0 16px;margin:12px 0 -16px}
+@media(max-width:360px){#photoEditor{padding:12px}#photoEditor button{font-size:13px}#photoEditor .frame-options button{font-size:12px}}
+@media(orientation:landscape) and (max-height:520px){#photoEditor .frame-preview{max-width:66vh}}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #4da975;outline-offset:2px}
 @media(min-width:720px){.summary-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.summary-card{min-height:170px}.summary-card strong{font-size:42px}.app-header{padding-top:18px}.welcome-hero{padding:36px;min-height:220px}}
 @media(max-width:480px){main{padding:12px 14px 100px}.app-header{padding:8px 2px 20px}.brand-mark{width:43px;height:43px;font-size:34px}.brand h1{font-size:22px}.panel{padding:17px;border-radius:22px}#application>.panel[data-tab="recordatoris"],#application>.panel[data-tab="rai"],#application>.panel[data-tab="fotos"]{padding:17px}.welcome-hero{padding:26px 23px;min-height:180px}.welcome-hero h2{font-size:34px}.summary-card{min-height:142px;padding:17px}.summary-card strong{font-size:34px}.section-divider{margin:20px 0}.subpanel{padding:16px}.app-nav{bottom:8px}.app-nav button{min-height:57px}.item button.small{padding:8px 11px}.row input{min-width:0}#addProduct input{min-width:120px!important}#addReminder input{width:100%}#auth{margin:6vh auto;padding:22px}#auth .row{flex-wrap:wrap}#auth .row>*{width:100%;min-width:0}}
@@ -535,7 +559,7 @@ summary .ui-icon{width:18px;height:18px;vertical-align:-.2em}
       <div class="row" style="justify-content:space-between;margin-bottom:12px">
         <h2 style="margin:0"><svg class="ui-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg> Fotografies familiars</h2><span class="pill" id="photoCount">0 fotos</span>
       </div>
-      <p>Tria fins a 20 fotos JPG, PNG o WebP. Toca una foto per ampliar-la o la × per treure-la de la selecció.</p>
+      <p>Tria fins a 20 fotos JPG, PNG o WebP. Toca una foto per ampliar-la o prem <strong>Editar</strong> per ajustar-la al marc.</p>
       <form id="uploadPhotos">
         <input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden aria-label="Fotografies">
         <div class="photo-tools">
@@ -557,6 +581,31 @@ summary .ui-icon{width:18px;height:18px;vertical-align:-.2em}
           <button type="button" id="photoPrev" aria-label="Foto anterior">‹</button>
           <button type="button" id="photoViewerRemove">Treure de la tria</button>
           <button type="button" id="photoNext" aria-label="Foto següent">›</button>
+        </div>
+      </dialog>
+      <dialog id="photoEditor" aria-labelledby="frameTitle">
+        <div class="photo-tools">
+          <h3 id="frameTitle">Ajusta la foto al marc</h3>
+          <span class="pill">16:9</span>
+        </div>
+        <canvas id="framePreview" class="frame-preview" width="960" height="540" aria-label="Vista prèvia al marc horitzontal" aria-describedby="frameHint"></canvas>
+        <div class="frame-options" role="group" aria-label="Format de la foto">
+          <button type="button" id="frameOriginal">Original</button>
+          <button type="button" id="frameCrop">Omplir el marc</button>
+          <button type="button" id="frameBlur">Fons desenfocat</button>
+        </div>
+        <p id="frameHint" role="status"></p>
+        <label id="frameZoomRow" hidden>Zoom
+          <input type="range" id="frameZoom" min="1" max="4" step="0.01" value="1">
+          <output id="frameZoomValue" for="frameZoom">100%</output>
+        </label>
+        <div class="frame-actions">
+          <button type="button" id="frameRotate">↻ Gira 90°</button>
+          <button type="button" id="frameReset">Restaura l’original</button>
+        </div>
+        <div class="frame-actions frame-footer">
+          <button type="button" id="frameCancel">Cancel·la</button>
+          <button type="button" id="frameApply" class="primary">Aplica</button>
         </div>
       </dialog>
       <p id="photoNotice" role="status" aria-live="polite"></p>
@@ -1614,10 +1663,228 @@ const photoViewer=$('photoViewer');
 let viewedPhoto=null;
 let thumbnailQueue=Promise.resolve();
 
+// Les coordenades del retall són fraccions del marc, independents dels píxels de la pantalla.
+const originalFrame=()=>({mode:'original',turns:0,zoom:1,x:0,y:0});
+function orientedSize(image,edit){
+  return edit.turns%2 ? [image.height,image.width] : [image.width,image.height];
+}
+function frameBounds(image,edit){
+  const [w,h]=orientedSize(image,edit);
+  const aspect=(w/h)/(16/9);
+  return {x:(Math.max(1,aspect)*edit.zoom-1)/2,y:(Math.max(1,1/aspect)*edit.zoom-1)/2};
+}
+function limitFrame(image,edit){
+  const bounds=frameBounds(image,edit);
+  edit.x=Math.max(-bounds.x,Math.min(bounds.x,edit.x));
+  edit.y=Math.max(-bounds.y,Math.min(bounds.y,edit.y));
+}
+function drawFrameLayer(ctx,image,edit,cover,zoom=1,x=0,y=0){
+  const {width,height}=ctx.canvas;
+  const [w,h]=orientedSize(image,edit);
+  const factor=(cover?Math.max(width/w,height/h):Math.min(width/w,height/h))*zoom;
+  ctx.save();
+  ctx.translate(width*(0.5+x),height*(0.5+y));
+  ctx.rotate(edit.turns*Math.PI/2);
+  const dw=image.width*factor,dh=image.height*factor;
+  ctx.drawImage(image,-dw/2,-dh/2,dw,dh);
+  ctx.restore();
+}
+function drawBlurredFrame(ctx,image,edit){
+  // Sempre a la mateixa escala, també quan es recomprimeix la imatge.
+  const back=document.createElement('canvas');
+  back.width=128;
+  back.height=72;
+  const bg=back.getContext('2d');
+  bg.fillStyle='#fff';
+  bg.fillRect(0,0,back.width,back.height);
+  drawFrameLayer(bg,image,edit,true);
+  // Dues passades de mitjana per eix, amb les vores esteses. També funciona sense Canvas.filter.
+  const pixels=bg.getImageData(0,0,back.width,back.height);
+  const tmp=new Uint8ClampedArray(pixels.data.length);
+  function smooth(src,dst,lines,size,step,stride){
+    for(let line=0;line<lines;line++){
+      for(let channel=0;channel<3;channel++){
+        const base=line*stride+channel;
+        const value=i=>src[base+Math.max(0,Math.min(size-1,i))*step];
+        let sum=0;
+        for(let i=-6;i<=6;i++)sum+=value(i);
+        for(let i=0;i<size;i++){
+          dst[base+i*step]=sum/13;
+          sum+=value(i+7)-value(i-6);
+        }
+      }
+    }
+  }
+  for(let pass=0;pass<2;pass++){
+    smooth(pixels.data,tmp,back.height,back.width,4,back.width*4);
+    smooth(tmp,pixels.data,back.width,back.height,back.width*4,4);
+  }
+  bg.putImageData(pixels,0,0);
+  const {width,height}=ctx.canvas;
+  ctx.drawImage(back,0,0,width,height);
+  ctx.fillStyle='rgba(12,24,20,.18)';
+  ctx.fillRect(0,0,width,height);
+}
+// Mateixa composició a l'editor, a la miniatura i al JPEG que puja a Drive.
+function renderFrame(canvas,image,edit,preview=false){
+  const ctx=canvas.getContext('2d');
+  const {width,height}=canvas;
+  ctx.imageSmoothingQuality='high';
+  ctx.fillStyle='#fff';
+  ctx.fillRect(0,0,width,height);
+  if(edit.mode==='blur')drawBlurredFrame(ctx,image,edit);
+  if(edit.mode==='crop'){
+    drawFrameLayer(ctx,image,edit,true,edit.zoom,edit.x,edit.y);
+  }else{
+    if(preview&&edit.mode==='original'){
+      ctx.fillStyle='#101412';
+      ctx.fillRect(0,0,width,height);
+      const [w,h]=orientedSize(image,edit);
+      const scale=Math.min(width/w,height/h);
+      ctx.fillStyle='#fff';
+      ctx.fillRect((width-w*scale)/2,(height-h*scale)/2,w*scale,h*scale);
+    }
+    drawFrameLayer(ctx,image,edit,false);
+  }
+}
+
+const frameDialog=$('photoEditor'), frameCanvas=$('framePreview');
+const frameModes={original:$('frameOriginal'),crop:$('frameCrop'),blur:$('frameBlur')};
+let frameSession=null;
+const frameTouches=new Map();
+function closeFrameEditor(){
+  frameTouches.clear();
+  if(frameSession?.image)frameSession.image.close();
+  frameSession=null;
+  if(frameDialog.open)frameDialog.close();
+  frameCanvas.getContext('2d').clearRect(0,0,frameCanvas.width,frameCanvas.height);
+}
+frameDialog.addEventListener('close',()=>{if(!frameDialog.open&&frameSession)closeFrameEditor();});
+$('frameCancel').onclick=closeFrameEditor;
+function paintFrame(){
+  if(!frameSession?.image)return;
+  const {image,edit}=frameSession;
+  limitFrame(image,edit);
+  renderFrame(frameCanvas,image,edit,true);
+  $('frameZoom').value=String(edit.zoom);
+  $('frameZoomValue').textContent=Math.round(edit.zoom*100)+'%';
+}
+function syncFrameControls(){
+  const {image,edit}=frameSession;
+  for(const [name,button] of Object.entries(frameModes)){
+    button.disabled=!image;
+    button.setAttribute('aria-pressed',String(name===edit.mode));
+  }
+  for(const id of ['frameRotate','frameReset','frameApply'])$(id).disabled=!image;
+  const crop=!!image&&edit.mode==='crop';
+  frameCanvas.dataset.crop=String(crop);
+  frameCanvas.tabIndex=crop?0:-1;
+  $('frameZoomRow').hidden=!crop;
+  $('frameHint').textContent=!image?'Preparant la foto…':({
+    original:'Es veurà la foto sencera. Segons el format, poden quedar franges als costats o a dalt i a baix.',
+    crop:'Arrossega la foto per enquadrar-la. Fes zoom amb dos dits o amb la barra.',
+    blur:'La foto es veurà sencera i el fons desenfocat omplirà els marges.'
+  })[edit.mode];
+  paintFrame();
+}
+async function editPhoto(item){
+  if(photoBusy||item.state==='sent'||!photoBatch.includes(item))return;
+  const session={item,edit:{...item.edit},image:null};
+  frameSession=session;
+  $('frameTitle').textContent='Foto '+(photoBatch.indexOf(item)+1)+' de '+photoBatch.length;
+  syncFrameControls();
+  frameDialog.showModal();
+  try{
+    const image=await createImageBitmap(item.file);
+    if(frameSession!==session){image.close();return;}
+    session.image=image;
+    syncFrameControls();
+  }catch(error){
+    if(frameSession===session){
+      closeFrameEditor();
+      photoStatus('No s’ha pogut obrir '+item.file.name+'. Tria una altra foto.',true);
+    }
+  }
+}
+for(const [mode,button] of Object.entries(frameModes)){
+  button.onclick=()=>{
+    frameTouches.clear();
+    frameSession.edit.mode=mode;
+    syncFrameControls();
+  };
+}
+$('frameRotate').onclick=()=>{
+  const {mode,turns}=frameSession.edit;
+  frameTouches.clear();
+  frameSession.edit={...originalFrame(),mode,turns:(turns+1)%4};
+  syncFrameControls();
+};
+$('frameReset').onclick=()=>{
+  frameTouches.clear();
+  frameSession.edit=originalFrame();
+  syncFrameControls();
+};
+$('frameApply').onclick=()=>{
+  if(!frameSession?.image||photoBusy)return;
+  const {item,edit}=frameSession;
+  const adjusted=edit.mode!=='original'||edit.turns!==0;
+  item.edit=edit.mode==='crop'?{...edit}:{...originalFrame(),mode:edit.mode,turns:edit.turns};
+  item.preview=adjusted?frameCanvas.toDataURL('image/jpeg',.9):'';
+  item.tile.dataset.edited=String(adjusted);
+  item.editLabel.textContent=adjusted?'Editada':'Editar';
+  item.editButton.setAttribute('aria-label',(adjusted?'Torna a editar ':'Edita ')+item.file.name);
+  showPhotoThumbnail(item);
+  closeFrameEditor();
+};
+function moveFrame(zoom,fromX=0,fromY=0,toX=0,toY=0){
+  if(!frameSession?.image||frameSession.edit.mode!=='crop')return;
+  const edit=frameSession.edit;
+  const next=Math.max(1,Math.min(4,zoom)),ratio=next/edit.zoom;
+  edit.x=toX+(edit.x-fromX)*ratio;
+  edit.y=toY+(edit.y-fromY)*ratio;
+  edit.zoom=next;
+  paintFrame();
+}
+$('frameZoom').oninput=e=>moveFrame(Number(e.target.value));
+frameCanvas.addEventListener('keydown',e=>{
+  if(!frameSession?.image||frameSession.edit.mode!=='crop')return;
+  const step={ArrowLeft:[-.04,0],ArrowRight:[.04,0],ArrowUp:[0,-.04],ArrowDown:[0,.04]}[e.key];
+  if(step){e.preventDefault();moveFrame(frameSession.edit.zoom,0,0,...step);}
+});
+function frameGesture(){
+  const [a,b=a]=frameTouches.values();
+  const rect=frameCanvas.getBoundingClientRect();
+  return {x:((a.x+b.x)/2-rect.left)/rect.width-.5,
+    y:((a.y+b.y)/2-rect.top)/rect.height-.5,span:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
+}
+frameCanvas.addEventListener('pointerdown',e=>{
+  if(!frameSession?.image||frameSession.edit.mode!=='crop'||frameTouches.size>=2||e.button!==0)return;
+  frameCanvas.setPointerCapture(e.pointerId);
+  frameTouches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+});
+frameCanvas.addEventListener('pointermove',e=>{
+  if(!frameTouches.has(e.pointerId))return;
+  const before=frameGesture();
+  frameTouches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const after=frameGesture();
+  moveFrame(frameSession.edit.zoom*after.span/before.span,before.x,before.y,after.x,after.y);
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture']){
+  frameCanvas.addEventListener(event,e=>frameTouches.delete(e.pointerId));
+}
+function showPhotoThumbnail(item){
+  const src=item.preview||item.thumbnail;
+  if(!src)return;
+  const img=new Image();
+  img.alt='';
+  img.src=src;
+  item.open.replaceChildren(img);
+}
+
 function closePhoto(){
   if(photoViewer.open)photoViewer.close();
   const img=$('photoLarge');
-  if(img.hasAttribute('src'))URL.revokeObjectURL(img.src);
+  if(img.hasAttribute('src')&&img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);
   img.removeAttribute('src');
   viewedPhoto=null;
 }
@@ -1628,9 +1895,9 @@ function openPhoto(item){
   if(pos<0)return;
   viewedPhoto=item;
   const img=$('photoLarge');
-  if(img.hasAttribute('src'))URL.revokeObjectURL(img.src);
+  if(img.hasAttribute('src')&&img.src.startsWith('blob:'))URL.revokeObjectURL(img.src);
   img.alt=item.file.name;
-  img.src=URL.createObjectURL(item.file);
+  img.src=item.preview||URL.createObjectURL(item.file);
   $('photoViewerTitle').textContent='Foto '+(pos+1)+' de '+photoBatch.length;
   $('photoViewerName').textContent=item.file.name;
   $('photoPrev').disabled=pos===0;
@@ -1659,10 +1926,8 @@ async function makeThumbnail(item){
     ctx.fillStyle='#fff';
     ctx.fillRect(0,0,canvas.width,canvas.height);
     ctx.drawImage(bitmap,(bitmap.width-side)/2,(bitmap.height-side)/2,side,side,0,0,canvas.width,canvas.height);
-    const img=new Image();
-    img.alt='';
-    img.src=canvas.toDataURL('image/jpeg',0.84);
-    item.open.replaceChildren(img);
+    item.thumbnail=canvas.toDataURL('image/jpeg',0.84);
+    showPhotoThumbnail(item);
   }finally{bitmap.close();}
 }
 function createPhotoItem(file){
@@ -1672,11 +1937,21 @@ function createPhotoItem(file){
   const badge=makeText('span','','photo-badge');
   open.type=remove.type='button';
   remove.setAttribute('aria-label','Treure '+file.name+' de la selecció');
-  const item={file,id:newId(),state:'ready',tile,open,remove,badge};
+  const square=makeText('div','','photo-square');
+  const editButton=makeText('button','','photo-edit');
+  const editLabel=makeText('span','Editar');
+  editButton.type='button';
+  editButton.setAttribute('aria-label','Edita '+file.name);
+  editButton.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v13a2 2 0 0 0 2 2h13M3 6h13a2 2 0 0 1 2 2v13"/></svg>';
+  editButton.append(editLabel);
+  const item={file,id:newId(),state:'ready',tile,open,remove,badge,editButton,editLabel,
+    edit:originalFrame(),preview:'',thumbnail:''};
+  editButton.onclick=()=>editPhoto(item);
   open.onclick=()=>openPhoto(item);
   remove.onclick=()=>removePhoto(item);
-  tile.append(open,remove,badge);
-  thumbnailQueue=thumbnailQueue.then(()=>makeThumbnail(item)).catch(()=>{open.textContent=file.name;});
+  square.append(open,remove,badge);
+  tile.append(square,editButton);
+  thumbnailQueue=thumbnailQueue.then(()=>makeThumbnail(item)).catch(()=>{if(!item.preview)open.textContent=file.name;});
   return item;
 }
 function updatePhotoSelection(){
@@ -1698,6 +1973,7 @@ function updatePhotoSelection(){
   for(const item of photoBatch){
     item.tile.dataset.state=item.state;
     item.remove.hidden=photoBusy||item.state==='sent';
+    item.editButton.hidden=item.remove.hidden;
     const label={ready:'',sending:'Enviant…',sent:'Enviada',failed:'Error'}[item.state];
     item.badge.textContent=item.state==='sent'?'✓':label;
     item.open.setAttribute('aria-label','Ampliar '+item.file.name+(label?', '+label:''));
@@ -1705,6 +1981,7 @@ function updatePhotoSelection(){
   if(viewedPhoto)$('photoViewerRemove').hidden=photoBusy||viewedPhoto.state==='sent';
 }
 function setPhotoBatch(items){
+  if(frameSession)closeFrameEditor();
   closePhoto();
   photoBatch=items;
   $('photoReview').replaceChildren(...items.map(item=>item.tile));
@@ -1730,20 +2007,25 @@ $('photoInput').addEventListener('change',()=>{
   }
   setPhotoBatch(pending.concat(files.map(createPhotoItem)));
 });
-async function compressedPhotoForPwa(file){
+async function compressedPhotoForPwa(file,edit){
   const picture=await createImageBitmap(file);
   try{
-    let scale=Math.min(1,1600/Math.max(picture.width,picture.height));
+    const [w,h]=orientedSize(picture,edit);
+    const canvas=document.createElement('canvas');
+    let longest=1600;
     for(let attempt=0;attempt<8;attempt++){
-      const canvas=document.createElement('canvas');
-      canvas.width=Math.max(1,Math.round(picture.width*scale));
-      canvas.height=Math.max(1,Math.round(picture.height*scale));
-      const context=canvas.getContext('2d');
-      context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);
-      context.drawImage(picture,0,0,canvas.width,canvas.height);
+      if(edit.mode==='original'){
+        const scale=Math.min(1,longest/Math.max(w,h));
+        canvas.width=Math.max(1,Math.round(w*scale));
+        canvas.height=Math.max(1,Math.round(h*scale));
+      }else{
+        canvas.width=16*Math.floor(longest/16);
+        canvas.height=9*(canvas.width/16);
+      }
+      renderFrame(canvas,picture,edit);
       const encoded=canvas.toDataURL('image/jpeg',0.85-attempt*0.07).split(',')[1];
       if(encoded.length<1400000)return encoded;
-      scale*=0.76;
+      longest*=0.76;
     }
     throw new Error('No s’ha pogut reduir aquesta fotografia');
   }finally{picture.close();}
@@ -1759,7 +2041,7 @@ function uploadOriginal(file,base64,id){
 }
 $('uploadPhotos').addEventListener('submit',async e=>{
   e.preventDefault();
-  if(photoBusy||!key)return;
+  if(photoBusy||!key||frameSession)return;
   const batch=photoBatch;
   const items=batch.filter(item=>item.state!=='sent');
   if(!items.length||items.length>20)return;
@@ -1775,7 +2057,7 @@ $('uploadPhotos').addEventListener('submit',async e=>{
       photoStatus('Enviant '+(i+1)+' de '+items.length+'…',false);
       try{
         if(!types.includes(file.type)||!file.size)throw new Error('Format no compatible: '+file.name);
-        const encoded=await compressedPhotoForPwa(file);
+        const encoded=await compressedPhotoForPwa(file,item.edit);
         if(batch!==photoBatch)return;
         await uploadOriginal(file,encoded,id);
         item.state='sent';
