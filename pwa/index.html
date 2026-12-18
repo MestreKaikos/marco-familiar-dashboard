@@ -322,6 +322,54 @@ summary .ui-icon{width:18px;height:18px;vertical-align:-.2em}
 .is-composition #postItPreviewText,.is-composition #postItPreviewCanvas{position:absolute;touch-action:none;cursor:grab}
 .is-composition #postItPreviewText{width:48%;max-height:100%;overflow:auto;font-size:5.2cqw;line-height:6cqw}
 .is-composition #postItPreviewCanvas{width:46%}
+/* Fotografies compartides i taller de composicions */
+#wall{margin-top:16px;border-top:1px solid var(--border);padding-top:10px}
+.mf-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+.mf-row button,.mf-pop button,#wall button,#pairOffer button{font-size:13px;min-height:40px;padding:8px 10px}
+.mf-row button[aria-pressed=true],#wall button[aria-pressed=true]{background:var(--green);color:white}
+#wallTabs{display:grid;grid-template-columns:repeat(4,auto);gap:2px;background:#edf2ed;padding:3px;border-radius:13px}
+#wallTabs button{background:transparent;font-size:clamp(11px,3vw,14px);border-radius:10px;padding:4px 2px}
+#wallTools button{background:transparent;color:var(--green);padding:4px}
+#wallTools button:last-child{margin-left:auto}
+#wallTools span{color:var(--muted);font-size:13px}
+#wallSelection{position:sticky;top:3px;background:white;z-index:3;box-shadow:0 6px 20px #17382720;border:1px solid var(--border);border-radius:14px;padding:5px 9px}
+
+#wallSelection .mf-row{margin:4px 0}
+#photoItems.wall-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:8px}
+#photoItems .mf-tile{padding:0;position:relative;overflow:hidden;border-radius:10px;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.mf-tile::before{content:"";display:block;padding-top:100%}
+.mf-tile img,.mf-tile .mf-wait{position:absolute;inset:0;top:0;left:0;display:grid;place-items:center;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.mf-mark,.mf-tag{position:absolute;left:4px;bottom:4px;border-radius:7px;color:white;background:#091b18b5;padding:3px 5px;font-size:11px;max-width:95%}
+.mf-mark{top:4px;bottom:auto;color:#ffe08b;font-size:15px}
+.mf-tag:empty,.mf-mark:empty{display:none}
+.mf-tile[aria-pressed=true]::after{content:attr(data-order);position:absolute;top:4px;right:4px;background:var(--green);color:white;border:2px solid white;padding:4px 8px;border-radius:50%}
+.mf-tile[aria-pressed=true]{outline:4px solid #518e6e;outline-offset:-4px}
+.mf-wide{grid-column:1/-1}
+.mf-pop{background:white;color:var(--ink);border:0;width:min(96vw,640px);max-width:96vw;max-height:94vh;max-height:94dvh;padding:15px;border-radius:20px;overscroll-behavior:contain}
+.mf-pop::backdrop{background:#091612dc}
+.mf-pop p,#wall p,#pairOffer p{font-size:13px;line-height:1.4;margin:8px 0}
+.mf-pop h3{margin:2px 0}
+#wallTitle{max-width:70%;overflow-wrap:anywhere}
+#wallImage{margin:10px 0 0;background:#11201c;display:block;width:100%;height:51vh;object-fit:contain;border-radius:12px}
+#wallActions button,#studioParts button,#studioTypes button,.mf-footer button{flex:auto}
+#wallAlbum{width:100%;margin-bottom:8px}
+.mf-pop button.mf-danger,#wall button.mf-danger{color:#8f2929;background:#fbeceb}
+#wallIdeas:not(:empty),#pairOffer:not(:empty){border-radius:14px;padding:6px 12px 10px;background:#f3f6ed;margin:8px 0}
+.mf-pairs{display:flex;overflow-x:auto;gap:6px;margin:6px 0}
+.mf-pairs span{display:flex;flex:none;border-radius:7px;overflow:hidden}
+.mf-pairs img{width:44px;height:50px;object-fit:cover}
+#studioView{width:100%;height:auto;display:block;margin:10px 0;border-radius:8px;touch-action:none;background:#163025}
+#studio label{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:600;gap:8px;margin:3px 0}
+#studio input[type=range]{flex:1;min-width:50px;padding:0;accent-color:var(--green)}
+#studio select{min-width:0;font:inherit;padding:5px;max-width:80%}
+#studio summary{padding:12px 0;cursor:pointer;font-size:14px;font-weight:650}
+#studio details{border-block:1px solid var(--border);margin-bottom:8px}
+#studioText{flex:1;min-width:90px}
+#studioColor{padding:4px;width:80px}
+.mf-footer{position:sticky;bottom:-15px;background:white;padding:6px 0 7px;border-top:1px solid var(--border);margin-bottom:-15px}
+#studioError{color:#992e20}
+#studioError:empty{display:none}
+body:has(.mf-pop[open]){overflow:hidden}
 </style>
 </head>
 <body>
@@ -576,7 +624,7 @@ summary .ui-icon{width:18px;height:18px;vertical-align:-.2em}
       <div class="row" style="justify-content:space-between;margin-bottom:12px">
         <h2 style="margin:0"><svg class="ui-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg> Fotografies familiars</h2><span class="pill" id="photoCount">0 fotos</span>
       </div>
-      <p>Tria fins a 20 fotos JPG, PNG o WebP. Toca una foto per ampliar-la o prem <strong>Editar</strong> per ajustar-la al marc.</p>
+      <p>Tria fins a 20 fotos JPG, PNG o WebP. Toca una foto per editar-la o mantén-la premuda per seleccionar-ne més.</p>
       <form id="uploadPhotos">
         <input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden aria-label="Fotografies">
         <div class="photo-tools">
@@ -584,6 +632,7 @@ summary .ui-icon{width:18px;height:18px;vertical-align:-.2em}
           <span id="photoSelection" role="status"></span>
         </div>
         <div id="photoReview" hidden></div>
+        <div id="pairOffer"></div>
         <button id="photoUploadButton" class="primary" type="submit" hidden>Enviar fotografies</button>
         <button type="button" id="photoDone" hidden>Fet</button>
       </form>
@@ -638,6 +687,52 @@ summary .ui-icon{width:18px;height:18px;vertical-align:-.2em}
           <button id="trashAccept" type="button">Mou a la paperera</button>
         </div>
       </dialog>
+      <div id="wall" hidden>
+        <div id="wallTabs" class="mf-row" aria-label="Vistes de la galeria"></div>
+        <div id="wallTools" class="mf-row"></div>
+        <div id="wallAlbums" class="mf-row"></div>
+        <div id="wallIdeas"></div>
+
+      </div>
+      <dialog class="mf-pop" id="wallDetail" aria-label="Foto compartida">
+        <div class="photo-tools"><strong id="wallTitle"></strong><button id="wallClose">Tanca</button></div>
+        <img id="wallImage" alt="">
+        <p id="wallInfo"></p>
+        <div id="wallActions" class="mf-row"></div>
+      </dialog>
+      <dialog class="mf-pop" id="wallAsk" aria-labelledby="wallQuestion">
+        <h3 id="wallQuestion"></h3>
+        <p id="wallExplain"></p>
+        <input id="wallAlbum" list="wallNames" maxlength="40" aria-label="Nom de l’àlbum" placeholder="Nom de l’àlbum">
+        <datalist id="wallNames"></datalist>
+        <div id="wallChoices" class="mf-row"></div>
+        <div class="frame-actions"><button id="wallCancel">Cancel·la</button><button id="wallAccept" class="primary">Desa</button></div>
+      </dialog>
+      <dialog class="mf-pop" id="studio" aria-labelledby="studioTitle">
+        <div class="photo-tools"><strong id="studioTitle">Composició</strong><span class="pill">16:9</span></div>
+        <canvas id="studioView" width="960" height="540" aria-label="Composició horitzontal"></canvas>
+        <p id="studioHint" role="status"></p>
+        <div id="studioTypes" class="mf-row"></div>
+        <div id="studioParts" class="mf-row"></div>
+        <label>Zoom <input id="studioZoom" type="range" min="1" max="4" step=".01"></label>
+        <div id="studioFree">
+          <label>Amplada <input id="studioW" type="range" min=".15" max="1" step=".01"></label>
+          <label>Alçada <input id="studioH" type="range" min=".15" max="1" step=".01"></label>
+          <div class="mf-row"><button id="studioMove">Mou la casella</button><button id="studioFront">Porta al davant</button></div>
+        </div>
+        <details id="studioOptions"><summary>Fons, marges i text</summary>
+          <label>Color de fons <input id="studioColor" type="color" value="#faf6ee"></label>
+          <label>Separació <input id="studioGap" type="range" min="0" max="50"></label>
+          <label>Cantonades <input id="studioRadius" type="range" min="0" max="100"></label>
+          <div class="mf-row"><input id="studioText" maxlength="64" aria-label="Títol o data" placeholder="Títol o data"><button id="studioDate">Avui</button></div>
+        </details>
+        <label>Al marc <select id="studioShow"><option value="all">Mostra-ho tot</option><option value="only">Només la composició</option></select></label>
+        <p>Els originals es conserven a la galeria del mòbil.</p>
+        <div class="mf-footer"><p id="studioError" role="alert"></p>
+          <div class="mf-row"><button id="studioCancel">Tanca</button><button id="studioSkip">Salta</button><button id="studioSave" class="primary">Desa</button></div>
+        </div>
+      </dialog>
+      <div id="wallSelection" hidden></div>
       <div id="photoItems"></div>
     </section>
     <nav class="app-nav" aria-label="Seccions de Calendari Familiar">
@@ -728,7 +823,7 @@ if(![5,15,30,60].includes(intervals.data))intervals.data=15;
 if(![10,30,60,120].includes(intervals.photos))intervals.photos=30;
 const stale=(at,minutes)=>!at||Date.now()<at||Date.now()-at>=minutes*60000;
 function saveSessionSnapshot(){
-  try{sessionStorage.setItem(queueStorageKey+'-snapshot',JSON.stringify({data,raiSnapshot,photos,lastDataAt,lastRaiAt,lastPhotosAt}));}catch(_){}
+  try{sessionStorage.setItem(queueStorageKey+'-snapshot',JSON.stringify({data,raiSnapshot,photos,wallReady,lastDataAt,lastRaiAt,lastPhotosAt}));}catch(_){}
 }
 function saveQueue(){
   if(!writeStored(queueStorageKey,pendingOps))message('No es poden desar els canvis al dispositiu. Mantén aquesta pàgina oberta fins que es sincronitzi.',true);
@@ -742,7 +837,7 @@ async function prepareQueue(){
   try{
     const saved=JSON.parse(sessionStorage.getItem(queueStorageKey+'-snapshot'));
     if(saved){
-      data=saved.data;raiSnapshot=saved.raiSnapshot;photos=saved.photos||[];
+      data=saved.data;raiSnapshot=saved.raiSnapshot;photos=saved.photos||[];wallReady=saved.wallReady===true;
       lastDataAt=saved.lastDataAt||0;lastRaiAt=saved.lastRaiAt||0;lastPhotosAt=saved.lastPhotosAt||0;
     }
   }catch(_){}
@@ -779,7 +874,7 @@ function openTab(name){
     el.setAttribute('aria-current',active?'page':'false');
   });
   $('openSettings').setAttribute('aria-pressed',name==='opcions'?'true':'false');
-  if(name==='fotos'&&key&&queueStorageKey)refreshPhotos(5);
+  if(name==='fotos'&&key&&queueStorageKey)refreshPhotos(wallReady?5:0);
   if(name==='rai')refreshRai(5_000);
   try{sessionStorage.setItem('marc-active-tab',name);}catch(_){}
   window.scrollTo({top:0,behavior:'instant'});
@@ -830,6 +925,7 @@ function call(ops=[], onDone, minAgeMinutes=0) {
   return dataFlight;
 }
 function showLogin(){
+  resetWall();
   closeTrash();
   clearPhotoSelection();
   resetCalendarForm();$('calendarItems').replaceChildren();
@@ -1721,7 +1817,7 @@ async function writeSharedPhoto(photo,action,session=null){
       photos=photos.filter(p=>p.id!==photo.id);
     }else{
       if(result.entry?.id!==photo.id)throw new Error('No s’ha confirmat l’edició. Actualitza la galeria.');
-      photos=photos.map(p=>p.id===photo.id?result.entry:p);
+      photos=photos.map(p=>p.id===photo.id?{...p,...result.entry}:p);
     }
     if(session)closeFrameEditor();
     saveSessionSnapshot();
@@ -1739,7 +1835,561 @@ async function writeSharedPhoto(photo,action,session=null){
     }
   }finally{setGalleryBusy(false);}
 }
+// La galeria comparteix metadades amb la família. Les miniatures només viuen en memòria.
+let wallReady=false,wallTab='Totes',wallAlbum='',selecting=false,wallFocus=null,showIdeas=false;
+const picked=new Set(), previews=new Map(), pendingThumbs=new Map(), activeThumbs=new Set();
+let fetchingThumbs=false;
+const byPhoto=id=>photos.find(p=>p.id===id);
+const photoKey=p=>p.id+'@'+p.revision;
+const labelOf=p=>p.layout?(p.layout.text||'Composició'):(p.name||'Foto').replace(/^marc_[0-9a-f-]{36}_/i,'');
+const albums=()=>[...new Set(photos.flatMap(p=>p.albums||[]))].sort((a,b)=>a.localeCompare(b,'ca'));
+function mfButton(text,action,style='',pressed){
+  const button=makeText('button',text,style);
+  button.type='button';
+  if(pressed!==undefined)button.setAttribute('aria-pressed',String(pressed));
+  button.onclick=()=>{if(!photoBusy&&!galleryBusy)action();};
+  return button;
+}
+function resetWall(){
+  wallReady=selecting=showIdeas=false;wallTab='Totes';wallAlbum='';picked.clear();
+  previews.clear();pendingThumbs.clear();wallFocus=null;
+  $('wallDetail').close();$('wallImage').removeAttribute('src');$('wallAsk').close();
+  endStudio();$('wallSelection').hidden=true;
+}
+function wallHidden(){
+  const hidden=new Set();
+  for(const p of photos)if(p.layout?.hide)p.layout.parts.forEach(s=>hidden.add(s.id));
+  for(const p of photos)p.hidden=hidden.has(p.id);
+}
+function wallCommit(){
+  wallHidden();saveSessionSnapshot();renderPhotos();renderOverview();
+}
+function photoURL(data){return 'data:'+data.mimeType+';base64,'+data.base64;}
+async function decodePhoto(data){
+  const img=new Image();img.src=photoURL(data);await img.decode();return img;
+}
+async function wallPicture(p){
+  const result=await photoCall('photo_get',{id:p.id});
+  return decodePhoto(result.photo);
+}
+function shrinkPreview(img){
+  const c=document.createElement('canvas'),ctx=c.getContext('2d');
+  const ratio=img.naturalWidth/img.naturalHeight;
+  c.width=c.height=8;ctx.drawImage(img,0,0,8,8);
+  const pixels=ctx.getImageData(0,0,8,8).data;
+  const signature=Array.from(pixels).filter((_,i)=>i%4!==3);
+  c.width=Math.max(1,Math.round(270*Math.min(1,ratio)));
+  c.height=Math.max(1,Math.round(270*Math.min(1,1/ratio)));
+  ctx.drawImage(img,0,0,c.width,c.height);
+  return {url:c.toDataURL('image/jpeg',.78),ratio,signature};
+}
+function visuallyClose(a,b){
+  if(!a||!b||Math.abs(a.ratio/b.ratio-1)>.035)return false;
+  let diff=0;
+  for(let i=0;i<a.signature.length;i++){
+    diff+=Math.abs(a.signature[i]-b.signature[i]);if(diff>720)return false;
+  }
+  return true;
+}
+function paintTile(el,p){
+  const preview=previews.get(photoKey(p));
+  const tag=p.hidden?'Al mòbil':p.layout?'Composició':p.edited?'Editada':
+    preview?.ratio<1?'Vertical':Math.abs(preview?.ratio-16/9)<.04?'16:9':'';
+  const content=makeText('span','…','mf-wait');
+  if(preview){const img=new Image();img.alt='';img.src=preview.url;content.replaceChildren(img);}
+  el.replaceChildren(content,makeText('span',p.favorite?'★':'','mf-mark'),makeText('span',tag,'mf-tag'));
+  el.setAttribute('aria-label',[labelOf(p),tag,p.favorite?'Preferida':''].filter(Boolean).join(', '));
+}
+function askThumb(p){
+  if(!previews.has(photoKey(p))&&!activeThumbs.has(photoKey(p)))pendingThumbs.set(photoKey(p),p);
+}
+const wallObserver=new IntersectionObserver(entries=>{
+  for(const item of entries){
+    const p=byPhoto(item.target.dataset.id);
+    if(!p||!item.target.isConnected)continue;
+    if(item.isIntersecting)askThumb(p);
+    else pendingThumbs.delete(photoKey(p));
+  }
+  loadThumbs();
+},{rootMargin:'220px'});
+async function loadThumbs(){
+  if(fetchingThumbs||!pendingThumbs.size||!key)return;
+  fetchingThumbs=true;
+  const owner=key,batch=Array.from(pendingThumbs.values()).slice(0,6);
+  batch.forEach(p=>{pendingThumbs.delete(photoKey(p));activeThumbs.add(photoKey(p));});
+  try{
+    const response=await photoCall('photo_thumbs',{ids:batch.map(p=>p.id)});
+    for(const p of batch){
+      if(owner!==key)break;
+      try{
+        const data=response.thumbs.find(t=>t.id===p.id&&t.revision===p.revision);
+        const img=data?await decodePhoto(data):await wallPicture(p);
+        if(owner===key&&byPhoto(p.id)?.revision===p.revision)previews.set(photoKey(p),shrinkPreview(img));
+      }catch(_){}
+    }
+  }catch(_){}
+  finally{
+    for(const p of batch){
+      activeThumbs.delete(photoKey(p));
+      const el=$('tile-'+p.id),current=byPhoto(p.id);
+      if(owner!==key||!el||!current||p.revision!==current.revision)continue;
+      if(previews.has(photoKey(p)))paintTile(el,current);
+      else el.querySelector('.mf-wait').textContent='Obre la foto';
+    }
+    fetchingThumbs=false;
+    if(showIdeas)renderIdeas();
+    loadThumbs();
+  }
+}
+function togglePicked(p){
+  if(picked.has(p.id))picked.delete(p.id);
+  else if(picked.size<20)picked.add(p.id);
+  else return photoStatus('Tria fins a 20 fotos alhora.',true);
+  selecting=true;renderPicked();
+}
+function stopSelection(){selecting=false;picked.clear();renderPicked();}
+function tileFor(p){
+  let timer,long=false;
+  const el=mfButton('',()=>{
+    if(long){long=false;return;}
+    if(selecting)togglePicked(p);else showWallPhoto(p);
+  },'mf-tile');
+  el.id='tile-'+p.id;el.dataset.id=p.id;
+  el.oncontextmenu=e=>e.preventDefault();
+  el.onpointerdown=e=>{
+    if(e.button!==0||photoBusy||galleryBusy)return;
+    long=false;timer=setTimeout(()=>{long=true;togglePicked(p);},520);
+  };
+  el.onpointerup=el.onpointercancel=el.onpointerleave=()=>clearTimeout(timer);
+  paintTile(el,p);
+  if(!previews.has(photoKey(p)))wallObserver.observe(el);
+  return el;
+}
 function renderPhotos(){
+  $('wall').hidden=!wallReady;
+  $('photoItems').classList.toggle('wall-grid',wallReady);
+  wallObserver.disconnect();pendingThumbs.clear();
+  if(!wallReady){$('wallSelection').hidden=true;return renderLegacyPhotos();}
+  const current=new Set(photos.map(photoKey));
+  for(const k of previews.keys())if(!current.has(k))previews.delete(k);
+  for(const id of picked)if(!byPhoto(id))picked.delete(id);
+  $('photoCount').textContent=photos.length+(photos.length===1?' foto':' fotos');
+  const tabs=['Totes','Preferides','Àlbums','Composicions'];
+  $('wallTabs').replaceChildren(...tabs.map(t=>mfButton(t,()=>{
+    wallTab=t;wallAlbum='';showIdeas=false;stopSelection();renderPhotos();
+  },'',wallTab===t)));
+  const names=albums();
+  if(!names.includes(wallAlbum))wallAlbum='';
+  const list=photos.filter(p=>wallTab==='Totes'||(wallTab==='Preferides'&&p.favorite)||
+    (wallTab==='Composicions'&&p.layout)||(wallTab==='Àlbums'&&(!wallAlbum||p.albums?.includes(wallAlbum))));
+  $('wallAlbums').replaceChildren();
+  if(wallTab==='Àlbums'){
+    $('wallAlbums').append(...names.map(name=>mfButton(name,()=>{
+      wallAlbum=wallAlbum===name?'':name;stopSelection();renderPhotos();
+    },'',name===wallAlbum)));
+    if(!names.length)$('wallAlbums').append(makeText('p','Selecciona fotos i toca «Àlbum» per crear-ne un.'));
+  }
+  $('wallTools').replaceChildren(mfButton(selecting?'Fet':'Selecciona',()=>{
+    if(selecting)stopSelection();else selecting=true;
+    renderPhotos();
+  }),makeText('span',list.length+' de '+photos.length),
+  mfButton('Suggeriments',()=>{showIdeas=!showIdeas;renderPhotos();},'',showIdeas));
+  const grid=$('photoItems');
+  grid.replaceChildren(...list.map(tileFor));
+  if(!list.length)grid.append(makeText('p',wallTab==='Composicions'?'Selecciona entre 2 i 4 fotos a «Totes» i toca «Compon».':
+    wallTab==='Preferides'?'Obre una foto i toca l’estrella per afegir-la aquí.':'Encara no hi ha fotografies.','mf-wide'));
+  renderPicked();renderIdeas();
+}
+function renderPicked(){
+  const chosen=Array.from(picked,byPhoto).filter(Boolean);
+  const bar=$('wallSelection');bar.hidden=!selecting;
+  document.querySelectorAll('.mf-tile').forEach(el=>{
+    const i=chosen.findIndex(p=>p.id===el.dataset.id);
+    el.setAttribute('aria-pressed',String(i!==-1));el.dataset.order=i+1;
+  });
+  const title=makeText('div','','photo-tools');
+  title.append(makeText('strong',chosen.length?chosen.length+' de 20':'Tria les fotos'),mfButton('Fet',()=>{stopSelection();renderPhotos();}));
+  bar.replaceChildren(title);
+  if(!chosen.length){bar.append(makeText('p','Tria de 2 a 4 fotos per fer una composició.'));return;}
+  const row=makeText('div','','mf-row'),allStars=chosen.every(p=>p.favorite);
+  if(chosen.every(p=>!p.layout)){
+    if(chosen.length>=2&&chosen.length<=4)row.append(mfButton('Compon',()=>startStudio([chosen]),'primary'));
+    if(chosen.length>4)row.append(mfButton('Fes parelles',()=>{
+      const even=chosen.length%2===0;
+      const groups=pairPhotos(even?chosen:chosen.slice(0,-3));
+      if(!even)groups.push(chosen.slice(-3));
+      startStudio(groups);
+    },'primary'));
+    row.append(mfButton('Desenfoca el fons',()=>askWall(chosen,'blur')));
+  }
+  row.append(mfButton(allStars?'★ Treu de preferides':'☆ Preferides',()=>tagPhotos(chosen,{favorite:!allStars})),
+    mfButton('Àlbum',()=>askWall(chosen,'album')));
+  if(wallAlbum)row.append(mfButton('Treu de l’àlbum',()=>tagPhotos(chosen,{album:wallAlbum,remove:true})));
+  row.append(mfButton('Paperera',()=>askWall(chosen,'trash'),'mf-danger'));
+  bar.append(row);
+}
+async function showWallPhoto(p){
+  const dialog=$('wallDetail'),img=$('wallImage');
+  wallFocus=p;img.removeAttribute('src');img.alt=labelOf(p);
+  $('wallTitle').textContent=labelOf(p);
+  const thumb=previews.get(photoKey(p));
+  if(thumb)img.src=thumb.url;
+  $('wallInfo').textContent='Carregant…';
+  const run=fn=>()=>{dialog.close();fn();};
+  const buttons=$('wallActions');
+  buttons.replaceChildren(mfButton(p.layout?'Edita la composició':'Edita',run(()=>p.layout?startStudio([],p):openSharedPhoto(p)),'primary'),
+    mfButton(p.favorite?'★ Treu de preferides':'☆ Preferida',run(()=>tagPhotos([p],{favorite:!p.favorite}))),
+    mfButton('Àlbum',run(()=>askWall([p],'album'))));
+  if(p.edited&&!p.layout)buttons.append(mfButton('Restaura l’original',run(()=>writeSharedPhoto(p,'photo_restore'))));
+  buttons.append(mfButton('Paperera',run(()=>askWall([p],'trash')),'mf-danger'));
+  dialog.showModal();
+  try{
+    const picture=await wallPicture(p);
+    if(!dialog.open||wallFocus!==p)return;
+    img.src=picture.src;
+    $('wallInfo').textContent=[p.hidden?'Original ocult al marc':p.layout?.hide?'Només la composició al marc':'Visible al marc',
+      ...(p.albums||[])].join(' · ');
+  }catch(e){if(wallFocus===p)$('wallInfo').textContent=e.message;}
+}
+$('wallClose').onclick=()=>$('wallDetail').close();
+$('wallDetail').onclose=()=>{wallFocus=null;$('wallImage').removeAttribute('src');};
+async function tagPhotos(items,change){
+  const owner=key;setGalleryBusy(true);photoStatus('Desant…');
+  try{
+    if(photoFlight)await photoFlight;
+    if(owner!==key)return;
+    const r=await photoCall('photo_labels',{ids:items.map(p=>p.id),...change});
+    if(owner!==key)return;
+    r.tags.forEach(t=>Object.assign(byPhoto(t.id)||{},t));
+    stopSelection();wallCommit();photoStatus('Canvis desats.');
+  }catch(e){photoStatus(e.message,true);}finally{setGalleryBusy(false);}
+}
+function askWall(items,mode){
+  const dialog=$('wallAsk'),album=$('wallAlbum'),isAlbum=mode==='album';
+  $('wallQuestion').textContent=isAlbum?'Afegeix a un àlbum':mode==='blur'?'Aplica el fons desenfocat?':'Mou a la paperera de Drive?';
+  $('wallExplain').textContent=(items.length===1?labelOf(items[0]):items.length+' fotos')+' · '+(isAlbum?
+    'Tria un àlbum o escriu-ne un de nou.':mode==='blur'?'Substituirà l’enquadrament actual. Conservaràs els originals.':
+    'Desapareixeran del marc quan se sincronitzi. Les composicions es treuen sense esborrar els originals.');
+  album.hidden=!isAlbum;album.value='';
+  $('wallNames').replaceChildren(...albums().map(a=>makeText('option',a)));
+  $('wallChoices').replaceChildren(...(isAlbum?albums().map(a=>mfButton(a,()=>album.value=a)):[]));
+  $('wallCancel').onclick=()=>dialog.close();
+  $('wallAccept').textContent=isAlbum?'Afegeix':mode==='blur'?'Aplica':'Mou a la paperera';
+  $('wallAccept').onclick=()=>{
+    if(isAlbum&&!album.value.trim()){album.focus();return;}
+    dialog.close();
+    if(isAlbum)tagPhotos(items,{album:album.value.trim()});else batchWall(items,mode);
+  };
+  dialog.showModal();
+}
+async function batchWall(items,mode){
+  const owner=key;setGalleryBusy(true);
+  if(mode==='trash')items=items.slice().sort((a,b)=>Number(!!b.layout)-Number(!!a.layout));
+  let done=0;
+  try{
+    if(photoFlight)await photoFlight;
+    for(const p of items){
+      if(key!==owner)return;
+      photoStatus('Processant '+(done+1)+' de '+items.length+'…');
+      const payload={id:p.id,revision:p.revision};
+      if(mode==='trash'){
+        const r=await photoCall('photo_trash',{...payload,confirmTrash:true});
+        if(key!==owner)return;
+        if(r.removed!==p.id)throw Error('Actualitza la galeria.');
+        photos=photos.filter(v=>v.id!==p.id);
+      }else{
+        const source=await photoCall('photo_source',payload);
+        if(key!==owner)return;
+        const file=new Blob([Uint8Array.from(atob(source.photo.base64),c=>c.charCodeAt(0))],{type:source.photo.mimeType});
+        const edit={...originalFrame(),turns:source.edit?.turns||0,mode:'blur'};
+        const base64=await compressedPhotoForPwa(file,edit);
+        if(key!==owner)return;
+        const r=await photoCall('photo_edit',{...payload,edit,base64});
+        if(key!==owner)return;
+        Object.assign(byPhoto(p.id),r.entry);
+      }
+      picked.delete(p.id);done++;
+    }
+    stopSelection();photoStatus(mode==='trash'?'S’ha mogut la selecció a la paperera.':'Fons desenfocat aplicat.');
+  }catch(e){photoStatus(done+' de '+items.length+' canvis desats. '+e.message,true);}
+  finally{if(owner===key)wallCommit();setGalleryBusy(false);}
+}
+function pairPhotos(list){
+  const pairs=[];
+  for(let i=1;i<list.length;i+=2)pairs.push([list[i-1],list[i]]);
+  return pairs;
+}
+function pairStrip(pairs,url){
+  const strip=makeText('div','','mf-pairs');
+  for(const pair of pairs){
+    const block=makeText('span','');
+    for(const item of pair){const img=new Image();img.alt='';img.src=url(item);block.append(img);}
+    strip.append(block);
+  }
+  return strip;
+}
+function renderIdeas(){
+  const area=$('wallIdeas');area.replaceChildren();
+  if(!showIdeas)return;
+  const originals=photos.filter(p=>!p.layout);
+  const known=originals.filter(p=>previews.has(photoKey(p)));
+  const seen=new Set(),dupes=[],portraits=[];
+  for(const p of known){
+    const preview=previews.get(photoKey(p));
+    const match=known.find(o=>o===p||visuallyClose(preview,previews.get(photoKey(o))));
+    if(match!==p){
+      if(!seen.has(match.id))dupes.push([match,p]);
+      seen.add(match.id);continue;
+    }
+    if(!p.hidden&&preview.ratio<1&&!photos.some(c=>c.layout?.parts.some(s=>s.id===p.id)))portraits.push(p);
+  }
+  const pairs=pairPhotos(portraits);
+  area.append(makeText('p',known.length+' de '+originals.length+' fotos analitzades al mòbil.'));
+  if(pairs.length)area.append(pairStrip(pairs,p=>previews.get(photoKey(p)).url),
+    mfButton('Revisa '+pairs.length+(pairs.length===1?' parella':' parelles'),()=>startStudio(pairs),'primary'));
+  if(dupes.length){
+    area.append(makeText('p','Possibles duplicats. Toca una parella per seleccionar-la i comparar-la.'));
+    const row=makeText('div','','mf-row');
+    for(const pair of dupes){
+      const b=mfButton('',()=>{
+        wallTab='Totes';wallAlbum='';showIdeas=false;selecting=true;picked.clear();
+        pair.forEach(p=>picked.add(p.id));renderPhotos();$('tile-'+pair[0].id).scrollIntoView({block:'center'});
+      });
+      b.setAttribute('aria-label','Selecciona les fotos semblants');
+      b.append(pairStrip([pair],p=>previews.get(photoKey(p)).url));row.append(b);
+    }
+    area.append(row);
+  }
+  if(!dupes.length&&!pairs.length)area.append(makeText('p','De moment no hi ha parelles verticals ni possibles duplicats.'));
+  const left=originals.filter(p=>!previews.has(photoKey(p))&&!activeThumbs.has(photoKey(p))&&!pendingThumbs.has(photoKey(p)));
+  if(left.length)area.append(mfButton('Analitza les següents '+Math.min(left.length,24),()=>{
+    left.slice(0,24).forEach(askThumb);loadThumbs();renderIdeas();
+  }));
+}
+function uploadPairs(){
+  return pairPhotos(photoBatch.filter(item=>item.edit.mode==='original'&&item.thumbnail&&
+    (item.edit.turns%2?item.width>item.height:item.height>item.width)));
+}
+function offerPairs(){
+  const area=$('pairOffer');area.replaceChildren();
+  if(!wallReady||photoBusy)return;
+  const pairs=uploadPairs();
+  if(!pairs.length)return;
+  const sent=photoBatch.every(item=>item.state==='sent');
+  area.append(makeText('p',pairs.length===1?'Dues fotos verticals poden compartir el marc.':
+    'Amb aquestes fotos verticals pots fer '+pairs.length+' composicions.'),
+    pairStrip(pairs,item=>item.thumbnail),
+    mfButton(sent?'Revisa les parelles':'Envia la tria i revisa les parelles',()=>{
+      if(sent)reviewUploads();else{reviewAfterUpload=true;$('photoUploadButton').click();}
+    }));
+}
+let reviewAfterUpload=false;
+function reviewUploads(){
+  reviewAfterUpload=false;
+  const pairs=uploadPairs().map(pair=>pair.map(item=>byPhoto(item.sharedId)||photos.find(p=>p.name.startsWith('marc_'+item.id+'_'))));
+  if(!pairs.length||pairs.some(pair=>pair.some(p=>!p)))return photoStatus('Actualitza la galeria per revisar les fotos enviades.',true);
+  startStudio(pairs);
+}
+
+// Composició en coordenades relatives. La previsualització i el JPEG fan servir el mateix dibuix.
+const studioDialog=$('studio'),studioCanvas=$('studioView');
+const studioLayouts={
+  duo:['Díptic',[[0,0,.5,1],[.5,0,.5,1]]],
+  wide:['Panoràmica',[[0,0,1,.5],[0,.5,1,.5]]],
+  trio:['Tríptic',[[0,0,1/3,1],[1/3,0,1/3,1],[2/3,0,1/3,1]]],
+  hero:['Protagonista',[[0,0,.62,1],[.62,0,.38,.5],[.62,.5,.38,.5]]],
+  grid:['Mosaic',[[0,0,.5,.5],[.5,0,.5,.5],[0,.5,.5,.5],[.5,.5,.5,.5]]],
+  free:['Lliure',[]]
+};
+const clampStudio=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+let studio=null,studioDrag=null;
+function endStudio(){
+  studio=null;studioDrag=null;
+  if(studioDialog.open)studioDialog.close();
+  studioCanvas.width=960;
+}
+studioDialog.oncancel=e=>{e.preventDefault();if(!studio?.saving)endStudio();};
+$('studioCancel').onclick=endStudio;
+function studioLock(value){
+  studioDialog.querySelectorAll('input,button,select').forEach(el=>el.disabled=value);
+  $('studioCancel').disabled=!!studio?.saving;
+  $('studioSkip').disabled=!!studio?.saving;
+}
+async function startStudio(groups,existing=null){
+  if(galleryBusy||photoBusy)return;
+  if(existing)groups=[existing.layout.parts.map(s=>byPhoto(s.id))];
+  if(!groups.length)return;
+  const [items,...queue]=groups;
+  if(items.some(p=>!p||p.layout))return photoStatus('No s’han trobat totes les fotos de la composició.',true);
+  const type=['','','duo','hero','grid'][items.length];
+  const layout=existing?JSON.parse(JSON.stringify(existing.layout)):{
+    type,color:'#faf6ee',gap:10,radius:12,text:'',hide:false,
+    parts:items.map((p,i)=>{
+      const [left,top,w,h]=studioLayouts[type][1][i];
+      return {id:p.id,revision:p.revision,zoom:1,x:0,y:0,left,top,w,h};
+    })
+  };
+  const changed=items.some((p,i)=>layout.parts[i].revision!==p.revision);
+  layout.parts.forEach((s,i)=>s.revision=items[i].revision);
+  const session={layout,existing,queue,operation:newId(),index:0,images:new Map(),moving:false,ready:false,saving:false};
+  studio=session;studioDrag=null;
+  $('studioTitle').textContent=existing?'Edita la composició':'Nova composició'+(queue.length?' · '+(queue.length+1)+' pendents':'');
+  $('studioOptions').open=false;
+  $('studioSkip').hidden=!queue.length;
+  $('studioSave').textContent=queue.length?'Desa i continua':'Desa al marc';
+  $('studioHint').textContent='Carregant les fotos…';
+  $('studioError').textContent=changed?'Alguna foto ha canviat. Revisa l’enquadrament abans de desar.':'';
+  $('studioTypes').replaceChildren();$('studioParts').replaceChildren();
+  $('studioFree').hidden=true;
+  studioCanvas.width=960;
+  studioLock(true);
+  if(!studioDialog.open)studioDialog.showModal();
+  studioDialog.scrollTop=0;
+  try{
+    await Promise.all(items.map(async p=>session.images.set(p.id,await wallPicture(p))));
+    if(studio!==session)return;
+    session.ready=true;
+    for(const field of ['Color','Gap','Radius','Text'])$('studio'+field).value=layout[field.toLowerCase()];
+    $('studioShow').value=layout.hide?'only':'all';
+    studioLock(false);studioControls();
+  }catch(e){if(studio===session)$('studioError').textContent='No s’han pogut carregar les fotos. '+e.message;}
+}
+function studioBox(layout,i){
+  const p=layout.parts[i];
+  const [left,top,w,h]=layout.type==='free'?[p.left,p.top,p.w,p.h]:studioLayouts[layout.type][1][i];
+  const pad=layout.gap/2;
+  return {x:left*1600+pad,y:top*900+pad,w:w*1600-2*pad,h:h*900-2*pad};
+}
+function studioSize(box,p,img){
+  const scale=Math.max(box.w/img.naturalWidth,box.h/img.naturalHeight)*p.zoom;
+  return [scale*img.naturalWidth,scale*img.naturalHeight];
+}
+function drawStudio(canvas=studioCanvas){
+  if(!studio?.ready)return;
+  const {layout,images}=studio,ctx=canvas.getContext('2d');
+  ctx.setTransform(canvas.width/1600,0,0,canvas.height/900,0,0);
+  ctx.fillStyle=layout.color;ctx.fillRect(0,0,1600,900);
+  layout.parts.forEach((part,i)=>{
+    const box=studioBox(layout,i),{x,y,w,h}=box;
+    const image=images.get(part.id),[iw,ih]=studioSize(box,part,image);
+    const r=Math.min(w/2,h/2,layout.radius);
+    ctx.save();ctx.beginPath();ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();ctx.clip();
+    ctx.drawImage(image,x+(w-iw)*(1-part.x)/2,y+(h-ih)*(1-part.y)/2,iw,ih);
+    ctx.restore();
+  });
+  const title=layout.text.trim();
+  if(title){
+    const fade=ctx.createLinearGradient(0,710,0,900);
+    fade.addColorStop(0,'rgba(0,0,0,0)');fade.addColorStop(1,'rgba(0,0,0,.75)');
+    ctx.fillStyle=fade;ctx.fillRect(0,710,1600,190);
+    ctx.fillStyle='white';ctx.font='600 54px sans-serif';ctx.textAlign='center';ctx.fillText(title,800,850,1470);
+  }
+}
+function studioControls(){
+  const {layout,index,moving}=studio,parts=layout.parts,part=parts[index],free=layout.type==='free';
+  $('studioTypes').replaceChildren(...Object.entries(studioLayouts).filter(([id,[,boxes]])=>id==='free'||boxes.length===parts.length)
+    .map(([id,[name]])=>mfButton(name,()=>{
+      if(id==='free'&&!free)parts.forEach((p,i)=>{
+        const [left,top,w,h]=studioLayouts[layout.type][1][i];Object.assign(p,{left,top,w,h});
+      });
+      layout.type=id;studio.moving=id==='free';studioControls();
+    },'',layout.type===id)));
+  const controls=parts.map((p,i)=>mfButton('Foto '+(i+1),()=>{studio.index=i;studioControls();},'',index===i));
+  controls.push(mfButton('Intercanvia ↔',()=>{
+    const j=(index+1)%parts.length;
+    for(const k of ['id','revision','zoom','x','y'])[part[k],parts[j][k]]=[parts[j][k],part[k]];
+    studio.index=j;studioControls();
+  }));
+  $('studioParts').replaceChildren(...controls);
+  $('studioZoom').value=part.zoom;$('studioW').value=part.w;$('studioH').value=part.h;
+  $('studioFree').hidden=!free;
+  $('studioMove').textContent=moving?'Enquadra dins la casella':'Mou la casella';
+  $('studioHint').textContent=free&&moving?'Arrossega una casella per moure-la.':'Toca una foto i arrossega-la per enquadrar-la.';
+  drawStudio();
+}
+$('studioMove').onclick=()=>{studio.moving=!studio.moving;studioControls();};
+$('studioFront').onclick=()=>{
+  const parts=studio.layout.parts;
+  parts.push(...parts.splice(studio.index,1));studio.index=parts.length-1;studioControls();
+};
+for(const field of ['Color','Gap','Radius','Text','Zoom','W','H']){
+  const input=$('studio'+field),k=field.toLowerCase();
+  input.oninput=()=>{
+    if(!studio?.ready||studio.saving)return;
+    const {layout,index}=studio,part=layout.parts[index];
+    if(['zoom','w','h'].includes(k)){
+      part[k]=Number(input.value);part.left=Math.min(1-part.w,part.left);part.top=Math.min(1-part.h,part.top);
+    }else layout[k]=['text','color'].includes(k)?input.value:Number(input.value);
+    drawStudio();
+  };
+}
+$('studioDate').onclick=()=>{
+  const text=$('studioText');text.value=[text.value.trim(),new Date().toLocaleDateString('ca-ES')].filter(Boolean).join(' · ').slice(0,64);text.oninput();
+};
+function canvasPoint(e){
+  const r=studioCanvas.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*1600/r.width,y:(e.clientY-r.top)*900/r.height};
+}
+studioCanvas.onpointerdown=e=>{
+  if(!studio?.ready||studio.saving||studioDrag||e.button!==0)return;
+  const point=canvasPoint(e),layout=studio.layout;
+  for(let i=layout.parts.length-1;i>=0;i--){
+    const b=studioBox(layout,i);
+    if(point.x<b.x||point.y<b.y||point.x>b.x+b.w||point.y>b.y+b.h)continue;
+    studio.index=i;studioControls();
+    studioCanvas.setPointerCapture(e.pointerId);
+    studioDrag={id:e.pointerId,point,box:b,part:{...layout.parts[i]}};break;
+  }
+};
+studioCanvas.onpointermove=e=>{
+  if(!studioDrag||studioDrag.id!==e.pointerId||studio.saving)return;
+  const {point,box,part}=studioDrag,now=canvasPoint(e),dx=now.x-point.x,dy=now.y-point.y;
+  const target=studio.layout.parts[studio.index];
+  if(studio.moving){
+    target.left=clampStudio(part.left+dx/1600,0,1-part.w);
+    target.top=clampStudio(part.top+dy/900,0,1-part.h);
+  }else{
+    const [w,h]=studioSize(box,part,studio.images.get(part.id));
+    if(w>box.w+.1)target.x=clampStudio(part.x+2*dx/(w-box.w),-1,1);
+    if(h>box.h+.1)target.y=clampStudio(part.y+2*dy/(h-box.h),-1,1);
+  }
+  drawStudio();
+};
+studioCanvas.onlostpointercapture=studioCanvas.onpointerup=studioCanvas.onpointercancel=e=>{
+  if(studioDrag?.id===e.pointerId)studioDrag=null;
+};
+$('studioSkip').onclick=()=>startStudio(studio.queue);
+$('studioSave').onclick=async()=>{
+  if(!studio?.ready||studio.saving||galleryBusy||photoBusy)return;
+  const session=studio,{existing,layout,operation,queue}=session,owner=key;
+  session.saving=true;studioDrag=null;studioLock(true);
+  $('studioError').textContent='';$('studioHint').textContent='Desant la composició…';
+  try{
+    const canvas=document.createElement('canvas');canvas.width=1600;canvas.height=900;drawStudio(canvas);
+    let base64;
+    for(let n=0;n<8;n++){
+      base64=canvas.toDataURL('image/jpeg',.91-n*.07).split(',')[1];
+      if(base64.length<=1400000)break;
+    }
+    if(!base64||base64.length>1400000)throw Error('La imatge és massa gran per enviar-la.');
+    layout.hide=$('studioShow').value==='only';
+    if(photoFlight)await photoFlight;
+    if(studio!==session)return;
+    await photoCall('photo_compose',{id:existing?.id,revision:existing?.revision,operation,layout,base64});
+    if(studio!==session)return;
+    stopSelection();wallTab='Composicions';showIdeas=false;wallAlbum='';
+    endStudio();photoStatus('Composició desada. El marc la rebrà quan se sincronitzi.');
+    lastPhotosAt=0;await refreshPhotos();
+    if(queue.length&&owner===key&&!studio)startStudio(queue);
+  }catch(e){
+    if(studio!==session)return;
+    session.saving=false;studioLock(false);studioControls();$('studioError').textContent=e.message;
+  }
+};
+
+function renderLegacyPhotos(){
   $('photoCount').textContent=photos.length+(photos.length===1?' foto':' fotos');
   const area=$('photoItems');area.replaceChildren();
   if(!photos.length){area.appendChild(makeText('p','Encara no hi ha fotos compartides.'));return;}
@@ -1809,14 +2459,15 @@ function renderPhotos(){
   });
 }
 function refreshPhotos(minAgeMinutes=0){
-  if(!key||photoBusy||galleryBusy||trashTarget||frameSession?.item.shared)return Promise.resolve();
+  if(!key||photoBusy||galleryBusy||studio||wallFocus||$('wallAsk').open||trashTarget||frameSession?.item.shared)return Promise.resolve();
   if(photoFlight)return photoFlight;
   if(minAgeMinutes&&!stale(lastPhotosAt,minAgeMinutes))return Promise.resolve();
   const sessionKey=key;
   photoFlight=(async()=>{
     try{
-      const response=await photoCall('photo_list',{});
+      const response=await photoCall('photo_list',{gallery:true});
       if(sessionKey!==key)return;
+      wallReady=response.galleryVersion===2;offerPairs();
       photos=response.photos||[];lastPhotosAt=Date.now();saveSessionSnapshot();renderPhotos();renderOverview();
     }catch(err){photoStatus(err.message,true);}
     finally{photoFlight=null;}
@@ -2008,7 +2659,7 @@ $('frameApply').onclick=()=>{
   item.tile.dataset.edited=String(adjusted);
   item.editLabel.textContent=adjusted?'Editada':'Editar';
   item.editButton.setAttribute('aria-label',(adjusted?'Torna a editar ':'Edita ')+item.file.name);
-  showPhotoThumbnail(item);
+  showPhotoThumbnail(item);offerPairs();
   closeFrameEditor();
 };
 function moveFrame(zoom,fromX=0,fromY=0,toX=0,toY=0){
@@ -2095,6 +2746,7 @@ async function makeThumbnail(item){
   try{
     if(!photoBatch.includes(item))return;
     const canvas=document.createElement('canvas');
+    item.width=bitmap.width;item.height=bitmap.height;
     const side=Math.min(bitmap.width,bitmap.height);
     canvas.width=canvas.height=Math.min(360,side);
     const ctx=canvas.getContext('2d');
@@ -2102,7 +2754,7 @@ async function makeThumbnail(item){
     ctx.fillRect(0,0,canvas.width,canvas.height);
     ctx.drawImage(bitmap,(bitmap.width-side)/2,(bitmap.height-side)/2,side,side,0,0,canvas.width,canvas.height);
     item.thumbnail=canvas.toDataURL('image/jpeg',0.84);
-    showPhotoThumbnail(item);
+    showPhotoThumbnail(item);offerPairs();
   }finally{bitmap.close();}
 }
 function createPhotoItem(file){
@@ -2130,6 +2782,7 @@ function createPhotoItem(file){
   return item;
 }
 function updatePhotoSelection(){
+  offerPairs();
   const total=photoBatch.length;
   const pending=photoBatch.filter(item=>item.state!=='sent');
   const sent=total-pending.length;
@@ -2156,6 +2809,7 @@ function updatePhotoSelection(){
   if(viewedPhoto)$('photoViewerRemove').hidden=photoBusy||viewedPhoto.state==='sent';
 }
 function setPhotoBatch(items){
+  reviewAfterUpload=false;
   if(frameSession)closeFrameEditor();
   closePhoto();
   photoBatch=items;
@@ -2235,7 +2889,8 @@ $('uploadPhotos').addEventListener('submit',async e=>{
         if(!types.includes(file.type)||!file.size)throw new Error('Format no compatible: '+file.name);
         const encoded=await compressedPhotoForPwa(file,item.edit);
         if(batch!==photoBatch)return;
-        await uploadOriginal(file,encoded,id);
+        const sent=await uploadOriginal(file,encoded,id);
+        item.sharedId=sent.photo?.id;
         item.state='sent';
         uploaded++;
       }catch(err){
@@ -2254,7 +2909,11 @@ $('uploadPhotos').addEventListener('submit',async e=>{
     photoBusy=false;
     document.querySelectorAll('#photoItems button').forEach(button=>button.disabled=false);
     updatePhotoSelection();
-    if(uploaded&&batch===photoBatch){if(photoFlight)await photoFlight;await refreshPhotos();}
+    if(uploaded&&batch===photoBatch){
+      if(photoFlight)await photoFlight;
+      await refreshPhotos();
+      if(batch===photoBatch&&reviewAfterUpload&&batch.every(item=>item.state==='sent'))reviewUploads();
+    }
   }
 });
 $('login').addEventListener('submit',e=>{

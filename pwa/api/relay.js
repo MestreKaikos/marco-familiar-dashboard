@@ -5,7 +5,7 @@
 const ALLOWED_METHODS=new Set(['apiAction','familyTasksAction','uploadFamilyPhoto']);
 const TASK_ACTIONS=new Set(['tasks_snapshot','tasks_set','tasks_done','tasks_undo','tasks_decide','rewards_set','rewards_claim','rewards_decide','points_adjust']);
 const PHOTO_EDITS=new Set(['photo_source','photo_edit','photo_restore','photo_trash']);
-const API_ACTIONS=new Set(['sync','photo_list','photo_get',...PHOTO_EDITS,'postit_get','postit_set','postit_remove']);
+const API_ACTIONS=new Set(['sync','photo_labels','photo_thumbs','photo_compose','photo_list','photo_get',...PHOTO_EDITS,'postit_get','postit_set','postit_remove']);
 const MAX_BODY=1_530_000;
 const scriptUrl=process.env.MARC_APPS_SCRIPT_URL;
 
@@ -47,6 +47,16 @@ export default async function handler(req,res){
   let request;
   if(method==='apiAction'){
     if(!API_ACTIONS.has(action))return reply(res,400,{ok:false,error:'Acció de dades no permesa'});
+    if(action==='photo_thumbs'||action==='photo_labels'){
+      const ids=payload?.ids;
+      if(!Array.isArray(ids)||!ids.length||ids.length>(action==='photo_thumbs'?6:20)||
+          new Set(ids).size!==ids.length||ids.some(id=>typeof id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(id)))
+        return reply(res,400,{ok:false,error:'Selecció no vàlida'});
+    }
+    if(action==='photo_compose'&&(!payload?.operation||!Array.isArray(payload.layout?.parts)||
+        payload.layout.parts.length<2||payload.layout.parts.length>4||
+        typeof payload.base64!=='string'||!payload.base64||payload.base64.length>1400000))
+      return reply(res,400,{ok:false,error:'Composició no vàlida'});
     if(PHOTO_EDITS.has(action)){
       if(!payload||typeof payload.id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(payload.id)||
           typeof payload.revision!=='string'||!payload.revision||payload.revision.length>80)
